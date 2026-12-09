@@ -1,0 +1,23 @@
+# Build outputs and installers (distributed via GitHub Releases)
+dist/
+*.exe
+*.dll
+*.pdb
+
+# Third-party cores and runtime DLLs (bundled in Releases)
+runtime/
+cores/
+
+# Local runtime state and user profiles
+*.json
+ImportedProfiles/
+WebView2/
+*.log
+*.tmp
+*.invalid-*
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
