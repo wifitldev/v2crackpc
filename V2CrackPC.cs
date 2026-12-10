@@ -22,13 +22,13 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("Windows Xray VPN Client")]
 [assembly: AssemblyProduct("V2CrackPC")]
 [assembly: AssemblyCompany("wifitldev")]
-[assembly: AssemblyVersion("1.0.0.1")]
-[assembly: AssemblyFileVersion("1.0.0.1")]
-[assembly: AssemblyInformationalVersion("1.0.0-beta.1")]
+[assembly: AssemblyVersion("1.0.0.2")]
+[assembly: AssemblyFileVersion("1.0.0.2")]
+[assembly: AssemblyInformationalVersion("1.0.0-beta.2")]
 
 internal sealed class V2CrackPC : Form
 {
-    internal const string AppVersion = "1.0.0-beta.1";
+    internal const string AppVersion = "1.0.0-beta.2";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "V2CrackPC";
     private static readonly string[] AllowedExternalUrls =
