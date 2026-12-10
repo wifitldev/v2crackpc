@@ -1364,7 +1364,8 @@ internal sealed class ProfileImporter
         if (string.IsNullOrWhiteSpace(node.Secret) || string.IsNullOrWhiteSpace(node.Host))
             throw new FormatException();
         Guid uuid;
-        if ((kind == "vless" || kind == "vmess") && !Guid.TryParse(node.Secret,out uuid))
+        if ((kind == "vless" || kind == "vmess") && !Guid.TryParse(node.Secret, out uuid) &&
+            Encoding.UTF8.GetByteCount(node.Secret) > 30)
             throw new FormatException();
         node.Transport = node.Transport.Trim().ToLowerInvariant();
         node.Security = node.Security.Trim().ToLowerInvariant();
