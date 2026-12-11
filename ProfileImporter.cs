@@ -469,9 +469,10 @@ internal sealed class ProfileImporter
             Group = groupId, RelayAdded = added.Count(p => IsPendingRelay(p.Kind)) };
     }
 
-    public Task PingGroup(string group, string method, string core, string executable, Action<PingResult> receive, Action<string> trace = null, string fingerprint = "firefox")
+    public Task PingGroup(string group, string method, string core, string executable, Action<PingResult> receive, Action<string> trace = null, string fingerprint = "firefox", IEnumerable<string> onlyIds = null)
     {
-        var ids = profiles.Where(profile => GroupOf(profile) == group)
+        var filter = onlyIds == null ? null : new HashSet<string>(onlyIds, StringComparer.Ordinal);
+        var ids = profiles.Where(profile => GroupOf(profile) == group && (filter == null || filter.Contains(profile.Id)))
             .Select(profile => profile.Id).ToArray();
         if (ids.Length == 0) throw new InvalidOperationException("В этом профиле нет серверов.");
         if (trace != null) trace("Group test: " + ids.Length + " profiles, method " + method + ".");

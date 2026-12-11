@@ -229,7 +229,11 @@ internal sealed class V2CrackPC : Form
                     return;
                 case "import":
                 case "refreshGroup":
-                    if (importing) return;
+                    if (importing)
+                    {
+                        Send(new { type = "importError", error = "Уже выполняется импорт или обновление подписки. Подожди завершения.", busy = true });
+                        return;
+                    }
                     importing = true;
                     try
                     {
@@ -371,8 +375,10 @@ internal sealed class V2CrackPC : Form
                     pingingGroup = true;
                     try
                     {
+                        string[] onlyIds = string.IsNullOrWhiteSpace(request.input) ? null
+                            : request.input.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
                         await profiles.PingGroup(request.group,pingMethod,request.core,connection.GetFile(request.core),
-                            result => Send(new { type = "ping", result }),trace,fingerprint);
+                            result => Send(new { type = "ping", result }),trace,fingerprint,onlyIds);
                         Send(new { type = "pingComplete", method = pingMethod, request.core, request.group, fingerprint });
                     }
                     catch (Exception error) { Send(new { type = "pingComplete", method = pingMethod, request.core, request.group, fingerprint, error = error.Message }); }

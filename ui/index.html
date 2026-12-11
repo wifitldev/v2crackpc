@@ -1672,7 +1672,7 @@
         else { importInput.value = text; dialogMessage.textContent = ""; }
       } else {
         if (!text) { importMessage.textContent = "Буфер обмена пуст."; return; }
-        if (importing) return;
+        if (importing) { importMessage.textContent = "Идёт обновление подписки. Попробуй через пару секунд."; return; }
         importing = true;
         importMessage.textContent = "Импортируем из буфера…";
         render();
@@ -1721,21 +1721,32 @@
       const wasAuto = autoUpdateActive;
       importing = false;
       autoUpdateActive = false;
-      dialogSubmit.disabled = false;
-      if (dialog.open && dialogAction === "add") dialog.close();
       if (!wasAuto) {
+        dialogSubmit.disabled = false;
+        if (dialog.open && dialogAction === "add") dialog.close();
         importMessage.textContent = "Добавлено: " + data.Added + " · Уже в списке: " + data.Duplicate + " · Пропущено: " + data.Skipped;
         if (data.RelayAdded) importMessage.textContent += " · WDTT/qWDTT: доступна проверка гостевого входа. Некоторые звонки требуют аккаунт VK.";
       }
       drainAutoUpdateQueue();
     }
-    if (data.type === "importError" || data.type === "groupError") {
-      const wasAuto = autoUpdateActive;
-      importing = false;
-      autoUpdateActive = false;
+    if (data.type === "importError") {
+      if (data.busy) {
+        dialogSubmit.disabled = false;
+        (dialog.open ? dialogMessage : importMessage).textContent = data.error;
+      } else {
+        const wasAuto = autoUpdateActive;
+        importing = false;
+        autoUpdateActive = false;
+        if (!wasAuto) {
+          dialogSubmit.disabled = false;
+          (dialog.open ? dialogMessage : importMessage).textContent = data.error;
+        }
+        drainAutoUpdateQueue();
+      }
+    }
+    if (data.type === "groupError") {
       dialogSubmit.disabled = false;
-      if (!wasAuto) (dialog.open ? dialogMessage : importMessage).textContent = data.error;
-      drainAutoUpdateQueue();
+      (dialog.open ? dialogMessage : importMessage).textContent = data.error;
     }
     if (data.type === "groupChanged") {
       dialogSubmit.disabled = false;
@@ -1758,7 +1769,7 @@
       pingResults.set(pingKey(data.result.Id,data.result.Method,data.result.Core,data.result.Fingerprint),data.result);
       const entry = imported.find((item) => item.Id === data.result.Id);
       if (entry) {
-        if (state.sortByPing) renderProfiles();
+        if (state.sortByPing && !pingingGroup) renderProfiles();
         else updatePing(entry);
       }
     }
@@ -1941,7 +1952,10 @@
   groupForm.addEventListener("submit",(event) => {
     event.preventDefault();
     if (dialogAction === "add" && dialogKind.value !== "group") {
-      if (importing) return;
+      if (importing) {
+        dialogMessage.textContent = "Идёт обновление подписки. Подожди пару секунд и нажми «Добавить» снова.";
+        return;
+      }
       let input = importInput.value.trim();
       const isUrl = /^https?:\/\//i.test(input);
       if (dialogKind.value === "subscription") {
@@ -2088,19 +2102,22 @@
     groupTabs.scrollBy({left:Number(button.dataset.scrollGroups)*Math.max(120,groupTabs.clientWidth*.65),behavior});
   }));
   one('[data-group-action="refreshGroup"]').addEventListener("click",() => {
+    if (!bridge || importing) return;
     importing = true;
     importMessage.textContent = "Обновляем подписку…";
     render();
     send("refreshGroup");
   });
   pingGroupButton.addEventListener("click", () => {
+    const targets = visibleProfiles().filter(canPing);
+    if (!targets.length || !bridge || pingingGroup) return;
     pingingGroup = state.group;
-    for (const entry of visibleProfiles().filter(canPing)) {
+    for (const entry of targets) {
       pingResults.set(pingKey(entry.Id),{Status:"waiting"});
       updatePing(entry);
     }
     render();
-    send("pingGroup");
+    send("pingGroup", profileSearchQuery.trim() ? targets.map((entry) => entry.Id).join(",") : null);
   });
   profileList.addEventListener("click", (event) => {
     const remove = event.target.closest("[data-delete-profile]");
