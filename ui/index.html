@@ -533,7 +533,7 @@
             <div class="about-header">
               <span class="brand-icon"><i data-lucide="shield" aria-hidden="true"></i></span>
               <div class="line-copy">
-                <strong>V2CrackPC <span class="label" data-app-version>1.0.0-beta.2</span></strong>
+                <strong>V2CrackPC <span class="label" data-app-version>1.0.0-beta.3</span></strong>
                 <span class="label">Windows 10 / 11 x64 · WinForms · WebView2 · Xray</span>
               </div>
             </div>
@@ -611,7 +611,7 @@
   const state = { view:"home", status:"offline", core:"Xray", mode:"proxy", config:"", error:"", profile:"", group:"", proxyPort:10809, pingMethod:"tcp", fingerprint:"firefox",
     accents:{controls:"default",panels:"default",navigation:"default",background:"default"}, customAccents:[], background:"default",
     autoConnect:false, autoUpdate:"off", sortByPing:false };
-  const hostInfo = { isAdmin:null, autostart:false, version:"1.0.0-beta.2", os:"" };
+  const hostInfo = { isAdmin:null, autostart:false, version:"1.0.0-beta.3", os:"" };
   let profileSearchQuery = "";
   let autoConnectTried = false;
   let firstRunBootstrapDone = false;
@@ -856,7 +856,7 @@
   one("[data-copy-logs]").addEventListener("click",async () => {
     const notice = one("[data-log-notice]");
     renderLogs();
-    const header = "=== V2CrackPC " + (hostInfo.version || "1.0.0-beta.2") +
+    const header = "=== V2CrackPC " + (hostInfo.version || "1.0.0-beta.3") +
       " | " + (hostInfo.os || "Windows") +
       " | " + state.core + " (" + state.mode + ")" +
       " | admin=" + (hostInfo.isAdmin === true ? "yes" : hostInfo.isAdmin === false ? "no" : "unknown") + " ===\n";
@@ -1337,7 +1337,7 @@
     one("[data-tun-admin-hint]").hidden = !needsAdmin;
     one("[data-check-ip]").disabled = !bridge || ipChecking;
     one("[data-check-update]").disabled = !bridge || updateChecking;
-    one("[data-app-version]").textContent = hostInfo.version || "1.0.0-beta.2";
+    one("[data-app-version]").textContent = hostInfo.version || "1.0.0-beta.3";
     autostartInput.checked = hostInfo.autostart === true;
     autostartInput.disabled = !bridge;
     renderTraffic();
