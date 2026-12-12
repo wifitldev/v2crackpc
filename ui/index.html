@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:">
-<title>V2CrackPC</title>
+<title>v2crackPC</title>
 <style>
   :root {color-scheme:light dark}
   body {margin:0;background:light-dark(#f8faff,#11141a)}
@@ -296,8 +296,8 @@
 #relay-m3[data-panel-transparency] .profile-card:has(.profile-item[aria-pressed="true"]) {background-color:color-mix(in srgb,var(--secondary) var(--panel-opacity),transparent);box-shadow:inset 0 0 0 1px var(--primary)}
 </style>
 
-<section id="relay-m3" aria-label="V2CrackPC" data-status="offline">
-  <header><span class="brand-icon"><i data-lucide="shield" aria-hidden="true"></i></span><span class="brand">V2CrackPC</span></header>
+<section id="relay-m3" aria-label="v2crackPC" data-status="offline">
+  <header><span class="brand-icon"><i data-lucide="shield" aria-hidden="true"></i></span><span class="brand">v2crackPC</span></header>
   <div class="layout">
     <nav aria-label="Разделы клиента">
       <button type="button" class="cursor-interaction" data-view="home" aria-current="page"><span class="indicator"><i data-lucide="shield" aria-hidden="true"></i></span>Главная</button>
@@ -533,7 +533,7 @@
             <div class="about-header">
               <span class="brand-icon"><i data-lucide="shield" aria-hidden="true"></i></span>
               <div class="line-copy">
-                <strong>V2CrackPC <span class="label" data-app-version>1.0.0-beta.3</span></strong>
+                <strong>v2crackPC <span class="label" data-app-version>1.0.0-beta.4</span></strong>
                 <span class="label">Windows 10 / 11 x64 · WinForms · WebView2 · Xray</span>
               </div>
             </div>
@@ -611,7 +611,7 @@
   const state = { view:"home", status:"offline", core:"Xray", mode:"proxy", config:"", error:"", profile:"", group:"", proxyPort:10809, pingMethod:"tcp", fingerprint:"firefox",
     accents:{controls:"default",panels:"default",navigation:"default",background:"default"}, customAccents:[], background:"default",
     autoConnect:false, autoUpdate:"off", sortByPing:false };
-  const hostInfo = { isAdmin:null, autostart:false, version:"1.0.0-beta.3", os:"" };
+  const hostInfo = { isAdmin:null, autostart:false, version:"1.0.0-beta.4", os:"" };
   let profileSearchQuery = "";
   let autoConnectTried = false;
   let firstRunBootstrapDone = false;
@@ -683,7 +683,7 @@
     "Удалить":["Delete","删除"],"Переименовать":["Rename","重命名"],
     "Тип":["Type","类型"],"Название":["Name","名称"],"Ссылка":["Link","链接"],
     "Подписка":["Subscription","订阅"],"Одиночные конфиги":["Standalone profiles","独立配置"],
-    "Открыть V2CrackPC":["Open V2CrackPC","打开 V2CrackPC"],"Выйти":["Exit","退出"],
+    "Открыть v2crackPC":["Open v2crackPC","打开 v2crackPC"],"Выйти":["Exit","退出"],
     "Отключение…":["Disconnecting…","正在断开…"],
     "Проверить IP":["Check IP","检查 IP"],"От имени администратора":["Run as admin","以管理员身份运行"],
     "Перезапустить от администратора":["Restart as administrator","以管理员身份重启"],
@@ -706,15 +706,15 @@
     "Проверить обновления":["Check for updates","检查更新"],
     "Открыть релиз":["Open release","打开发布页"]
   };
-  const commonLabels = "Язык интерфейса|Главная|Профили|Настройки|Логи|Прокси|Системный прокси|Туннель (TUN)|Отключён|Подключаем…|Подключён|Отключаем…|Подключить|Отменить|Отключить|Подожди…|Сервер|Конфигурация|Ядро|Пинг|Пинг всех|Маршрутизация|Доменная стратегия|Выйти|Открыть V2CrackPC|Отключение…|Добавить|Сохранить|Очистить|Скопировать".split("|");
+  const commonLabels = "Язык интерфейса|Главная|Профили|Настройки|Логи|Прокси|Системный прокси|Туннель (TUN)|Отключён|Подключаем…|Подключён|Отключаем…|Подключить|Отменить|Отключить|Подожди…|Сервер|Конфигурация|Ядро|Пинг|Пинг всех|Маршрутизация|Доменная стратегия|Выйти|Открыть v2crackPC|Отключение…|Добавить|Сохранить|Очистить|Скопировать".split("|");
   const commonTranslations = {
-    es:"Idioma|Inicio|Perfiles|Ajustes|Registros|Proxy|Proxy del sistema|Túnel (TUN)|Desconectado|Conectando…|Conectado|Desconectando…|Conectar|Cancelar|Desconectar|Espera…|Servidor|Configuración|Núcleo|Ping|Probar todos|Enrutamiento|Estrategia de dominios|Salir|Abrir V2CrackPC|Desconectando…|Añadir|Guardar|Borrar|Copiar",
-    "pt-BR":"Idioma|Início|Perfis|Configurações|Registros|Proxy|Proxy do sistema|Túnel (TUN)|Desconectado|Conectando…|Conectado|Desconectando…|Conectar|Cancelar|Desconectar|Aguarde…|Servidor|Configuração|Núcleo|Ping|Testar todos|Roteamento|Estratégia de domínios|Sair|Abrir V2CrackPC|Desconectando…|Adicionar|Salvar|Limpar|Copiar",
-    hi:"भाषा|होम|प्रोफ़ाइल|सेटिंग्स|लॉग|प्रॉक्सी|सिस्टम प्रॉक्सी|टनल (TUN)|डिस्कनेक्ट|कनेक्ट हो रहा है…|कनेक्टेड|डिस्कनेक्ट हो रहा है…|कनेक्ट करें|रद्द करें|डिस्कनेक्ट करें|प्रतीक्षा करें…|सर्वर|कॉन्फ़िगरेशन|कोर|पिंग|सभी का परीक्षण|रूटिंग|डोमेन रणनीति|बंद करें|V2CrackPC खोलें|डिस्कनेक्ट हो रहा है…|जोड़ें|सहेजें|साफ़ करें|कॉपी करें",
-    ar:"اللغة|الرئيسية|ملفات الاتصال|الإعدادات|السجلات|الوكيل|وكيل النظام|نفق (TUN)|غير متصل|جارٍ الاتصال…|متصل|جارٍ قطع الاتصال…|اتصال|إلغاء|قطع الاتصال|انتظر…|الخادم|التكوين|المحرّك|اختبار التأخير|اختبار الكل|التوجيه|استراتيجية النطاقات|خروج|فتح V2CrackPC|جارٍ قطع الاتصال…|إضافة|حفظ|مسح|نسخ",
-    fr:"Langue|Accueil|Profils|Paramètres|Journaux|Proxy|Proxy système|Tunnel (TUN)|Déconnecté|Connexion…|Connecté|Déconnexion…|Connecter|Annuler|Déconnecter|Patientez…|Serveur|Configuration|Moteur|Ping|Tester tous|Routage|Stratégie de domaine|Quitter|Ouvrir V2CrackPC|Déconnexion…|Ajouter|Enregistrer|Effacer|Copier",
-    de:"Sprache|Startseite|Profile|Einstellungen|Protokolle|Proxy|Systemproxy|Tunnel (TUN)|Getrennt|Verbindung wird hergestellt…|Verbunden|Verbindung wird getrennt…|Verbinden|Abbrechen|Trennen|Bitte warten…|Server|Konfiguration|Kern|Ping|Alle testen|Routing|Domainstrategie|Beenden|V2CrackPC öffnen|Verbindung wird getrennt…|Hinzufügen|Speichern|Leeren|Kopieren",
-    ja:"言語|ホーム|プロファイル|設定|ログ|プロキシ|システムプロキシ|トンネル (TUN)|未接続|接続中…|接続済み|切断中…|接続|キャンセル|切断|お待ちください…|サーバー|構成|コア|Ping|すべてテスト|ルーティング|ドメイン戦略|終了|V2CrackPC を開く|切断中…|追加|保存|消去|コピー"
+    es:"Idioma|Inicio|Perfiles|Ajustes|Registros|Proxy|Proxy del sistema|Túnel (TUN)|Desconectado|Conectando…|Conectado|Desconectando…|Conectar|Cancelar|Desconectar|Espera…|Servidor|Configuración|Núcleo|Ping|Probar todos|Enrutamiento|Estrategia de dominios|Salir|Abrir v2crackPC|Desconectando…|Añadir|Guardar|Borrar|Copiar",
+    "pt-BR":"Idioma|Início|Perfis|Configurações|Registros|Proxy|Proxy do sistema|Túnel (TUN)|Desconectado|Conectando…|Conectado|Desconectando…|Conectar|Cancelar|Desconectar|Aguarde…|Servidor|Configuração|Núcleo|Ping|Testar todos|Roteamento|Estratégia de domínios|Sair|Abrir v2crackPC|Desconectando…|Adicionar|Salvar|Limpar|Copiar",
+    hi:"भाषा|होम|प्रोफ़ाइल|सेटिंग्स|लॉग|प्रॉक्सी|सिस्टम प्रॉक्सी|टनल (TUN)|डिस्कनेक्ट|कनेक्ट हो रहा है…|कनेक्टेड|डिस्कनेक्ट हो रहा है…|कनेक्ट करें|रद्द करें|डिस्कनेक्ट करें|प्रतीक्षा करें…|सर्वर|कॉन्फ़िगरेशन|कोर|पिंग|सभी का परीक्षण|रूटिंग|डोमेन रणनीति|बंद करें|v2crackPC खोलें|डिस्कनेक्ट हो रहा है…|जोड़ें|सहेजें|साफ़ करें|कॉपी करें",
+    ar:"اللغة|الرئيسية|ملفات الاتصال|الإعدادات|السجلات|الوكيل|وكيل النظام|نفق (TUN)|غير متصل|جارٍ الاتصال…|متصل|جارٍ قطع الاتصال…|اتصال|إلغاء|قطع الاتصال|انتظر…|الخادم|التكوين|المحرّك|اختبار التأخير|اختبار الكل|التوجيه|استراتيجية النطاقات|خروج|فتح v2crackPC|جارٍ قطع الاتصال…|إضافة|حفظ|مسح|نسخ",
+    fr:"Langue|Accueil|Profils|Paramètres|Journaux|Proxy|Proxy système|Tunnel (TUN)|Déconnecté|Connexion…|Connecté|Déconnexion…|Connecter|Annuler|Déconnecter|Patientez…|Serveur|Configuration|Moteur|Ping|Tester tous|Routage|Stratégie de domaine|Quitter|Ouvrir v2crackPC|Déconnexion…|Ajouter|Enregistrer|Effacer|Copier",
+    de:"Sprache|Startseite|Profile|Einstellungen|Protokolle|Proxy|Systemproxy|Tunnel (TUN)|Getrennt|Verbindung wird hergestellt…|Verbunden|Verbindung wird getrennt…|Verbinden|Abbrechen|Trennen|Bitte warten…|Server|Konfiguration|Kern|Ping|Alle testen|Routing|Domainstrategie|Beenden|v2crackPC öffnen|Verbindung wird getrennt…|Hinzufügen|Speichern|Leeren|Kopieren",
+    ja:"言語|ホーム|プロファイル|設定|ログ|プロキシ|システムプロキシ|トンネル (TUN)|未接続|接続中…|接続済み|切断中…|接続|キャンセル|切断|お待ちください…|サーバー|構成|コア|Ping|すべてテスト|ルーティング|ドメイン戦略|終了|v2crackPC を開く|切断中…|追加|保存|消去|コピー"
   };
   for (const locale of Object.keys(commonTranslations))
     commonTranslations[locale] = commonTranslations[locale].split("|");
@@ -771,7 +771,7 @@
     logOutput.textContent = logEntries.map(({at,message}) => at.toLocaleTimeString("ru-RU") + "  " + message).join("\n");
     if (atBottom) logOutput.scrollTop = logOutput.scrollHeight;
   }
-  log("V2CrackPC started.");
+  log("v2crackPC started.");
   const trafficDownload = one("[data-download-rate]");
   const trafficUpload = one("[data-upload-rate]");
   const trafficReceived = one("[data-received]");
@@ -856,7 +856,7 @@
   one("[data-copy-logs]").addEventListener("click",async () => {
     const notice = one("[data-log-notice]");
     renderLogs();
-    const header = "=== V2CrackPC " + (hostInfo.version || "1.0.0-beta.3") +
+    const header = "=== v2crackPC " + (hostInfo.version || "1.0.0-beta.4") +
       " | " + (hostInfo.os || "Windows") +
       " | " + state.core + " (" + state.mode + ")" +
       " | admin=" + (hostInfo.isAdmin === true ? "yes" : hostInfo.isAdmin === false ? "no" : "unknown") + " ===\n";
@@ -1010,7 +1010,7 @@
 
   function send(action, input, profile = state.profile, group = state.group, name) {
     const trayLabels = action === "trayState"
-      ? ["Открыть V2CrackPC","Выйти","Подключить","Отключить","Отключение…"].map(t) : undefined;
+      ? ["Открыть v2crackPC","Выйти","Подключить","Отключить","Отключение…"].map(t) : undefined;
     bridge?.postMessage({action,core:state.core,mode:state.mode,profile,group,name,input,proxyPort:state.proxyPort,pingMethod:state.pingMethod,fingerprint:state.fingerprint,debug:state.debug === true,routing:state.routing,trayLabels});
   }
 
@@ -1337,7 +1337,7 @@
     one("[data-tun-admin-hint]").hidden = !needsAdmin;
     one("[data-check-ip]").disabled = !bridge || ipChecking;
     one("[data-check-update]").disabled = !bridge || updateChecking;
-    one("[data-app-version]").textContent = hostInfo.version || "1.0.0-beta.3";
+    one("[data-app-version]").textContent = hostInfo.version || "1.0.0-beta.4";
     autostartInput.checked = hostInfo.autostart === true;
     autostartInput.disabled = !bridge;
     renderTraffic();
@@ -1568,7 +1568,7 @@
 
   function connect() {
     if (!bridge) {
-      state.error = "Открой V2CrackPC.exe, чтобы запустить ядро.";
+      state.error = "Открой v2crackPC.exe, чтобы запустить ядро.";
       render();
       return;
     }

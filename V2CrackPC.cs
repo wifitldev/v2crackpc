@@ -18,19 +18,19 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("V2CrackPC")]
+[assembly: AssemblyTitle("v2crackPC")]
 [assembly: AssemblyDescription("Windows Xray VPN Client")]
-[assembly: AssemblyProduct("V2CrackPC")]
+[assembly: AssemblyProduct("v2crackPC")]
 [assembly: AssemblyCompany("wifitldev")]
 [assembly: AssemblyVersion("1.0.0.3")]
 [assembly: AssemblyFileVersion("1.0.0.3")]
-[assembly: AssemblyInformationalVersion("1.0.0-beta.3")]
+[assembly: AssemblyInformationalVersion("1.0.0-beta.4")]
 
 internal sealed class V2CrackPC : Form
 {
-    internal const string AppVersion = "1.0.0-beta.3";
+    internal const string AppVersion = "1.0.0-beta.4";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunValue = "V2CrackPC";
+    private const string RunValue = "v2crackPC";
     private static readonly string[] AllowedExternalUrls =
     {
         "https://github.com/wifitldev/v2crackpc",
@@ -65,7 +65,7 @@ internal sealed class V2CrackPC : Form
     {
         this.startMinimized = startMinimized;
         this.waitForRelaunch = waitForRelaunch;
-        Text = "V2CrackPC";
+        Text = "v2crackPC";
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(920, 600);
@@ -75,7 +75,7 @@ internal sealed class V2CrackPC : Form
         trayOfflineIcon = Icon;
         trayPendingIcon = CreateStatusIcon(Icon, Color.FromArgb(245, 176, 65));
         trayOnlineIcon = CreateStatusIcon(Icon, Color.FromArgb(46, 204, 113));
-        trayMenu.Items.Add("Открыть V2CrackPC",null,(sender,args) => RestoreWindow());
+        trayMenu.Items.Add("Открыть v2crackPC",null,(sender,args) => RestoreWindow());
         trayConnection.Click += (sender,args) => Send(new { type = "trayToggle" });
         trayMenu.Items.Add(trayConnection);
         trayMenu.Items.Add("Выйти",null,(sender,args) => { exitRequested = true; Close(); });
@@ -101,7 +101,7 @@ internal sealed class V2CrackPC : Form
             string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             string storageRoot = portable
                 ? Path.Combine(appDir, "data")
-                : Path.Combine(localAppData, "V2CrackPC");
+                : Path.Combine(localAppData, "v2crackPC");
             if (!portable && !Directory.Exists(storageRoot))
             {
                 string legacyProfiles = Path.Combine(localAppData, "RelayVpnPreview", "ImportedProfiles");
@@ -132,7 +132,7 @@ internal sealed class V2CrackPC : Form
                 }
                 catch
                 {
-                    MessageBox.Show(this, "V2CrackPC уже запущен в системном трее.", "V2CrackPC",
+                    MessageBox.Show(this, "V2CrackPC уже запущен в системном трее.", "v2crackPC",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     exitRequested = true;
                     Close();
@@ -171,7 +171,7 @@ internal sealed class V2CrackPC : Form
         catch (Exception error)
         {
             MessageBox.Show(this, "Не удалось открыть интерфейс V2CrackPC.\n\n" + error.Message,
-                "V2CrackPC", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                "v2crackPC", MessageBoxButtons.OK, MessageBoxIcon.Error);
             exitRequested = true;
             Close();
         }
@@ -454,7 +454,7 @@ internal sealed class V2CrackPC : Form
         if (trayPendingIcon != null && !ReferenceEquals(trayPendingIcon, trayOfflineIcon)) trayPendingIcon.Dispose();
         if (trayOnlineIcon != null && !ReferenceEquals(trayOnlineIcon, trayOfflineIcon)) trayOnlineIcon.Dispose();
         try { if (connection != null) connection.Dispose(); }
-        catch (Exception error) { MessageBox.Show(this, error.Message, "V2CrackPC"); }
+        catch (Exception error) { MessageBox.Show(this, error.Message, "v2crackPC"); }
         base.OnFormClosed(args);
     }
 
@@ -464,7 +464,7 @@ internal sealed class V2CrackPC : Form
         if (notify && !trayHintShown)
         {
             trayHintShown = true;
-            try { tray.ShowBalloonTip(2500, "V2CrackPC", "Приложение свёрнуто в трей. Нажми на значок, чтобы открыть окно.", ToolTipIcon.Info); }
+            try { tray.ShowBalloonTip(2500, "v2crackPC", "Приложение свёрнуто в трей. Нажми на значок, чтобы открыть окно.", ToolTipIcon.Info); }
             catch {}
         }
     }

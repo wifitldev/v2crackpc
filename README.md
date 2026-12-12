@@ -1,4 +1,4 @@
-# V2CrackPC
+# v2crackPC
 
 VPN-клиент для **Windows 10 / 11 x64** и **Linux x64** на базе **Xray 26** с интерфейсом в стиле Material 3.
 
@@ -47,17 +47,17 @@ VPN-клиент для **Windows 10 / 11 x64** и **Linux x64** на базе *
 ## Установка
 
 ### Windows x64
-1. **`V2CrackPC-Setup.exe`** — стандартный установщик Windows (можно поставить для текущего пользователя без прав администратора или для всех пользователей). Данные хранятся в `%LOCALAPPDATA%\V2CrackPC`.
-2. **`V2CrackPC-Portable-x64.zip`** — портативная версия без установки. Распакуй в любую папку и запускай `V2CrackPC.exe`: при наличии файла `portable.flag` все профили, настройки и данные WebView2 хранятся прямо в подпапке `data\`.
+1. **`v2crackPC-Setup.exe`** — стандартный установщик Windows (можно поставить для текущего пользователя без прав администратора или для всех пользователей). Данные хранятся в `%LOCALAPPDATA%\v2crackPC`.
+2. **`v2crackPC-Portable-x64.zip`** — портативная версия без установки. Распакуй в любую папку и запускай `v2crackPC.exe`: при наличии файла `portable.flag` все профили, настройки и данные WebView2 хранятся прямо в подпапке `data\`.
 
 Для работы интерфейса требуется **Microsoft Edge WebView2 Runtime** (предустановлен в Windows 11 и большинстве версий Windows 10).
 
 ### Linux x64 (Ubuntu 24.04+, Debian 13, Mint, Fedora, Arch)
-1. **`V2CrackLinux-x64.deb`** — пакет для Ubuntu / Debian / Linux Mint (уже включает `xray`, `geoip.dat`, `geosite.dat`, иконку и ярлык в меню):
+1. **`v2crackPC-Linux-x64.deb`** — пакет для Ubuntu / Debian / Linux Mint (уже включает `xray`, `geoip.dat`, `geosite.dat`, иконку и ярлык в меню):
    ```sh
-   sudo apt install ./V2CrackLinux-x64.deb
+   sudo apt install ./v2crackPC-Linux-x64.deb
    ```
-2. **`V2CrackLinux-x64.tar.gz`** — портативная версия для Arch, Fedora и других дистрибутивов (распакуй и запусти `./v2crack-linux`; требуется системный `webkit2gtk-4.1`).
+2. **`v2crackPC-Linux-x64.tar.gz`** — портативная версия для Arch, Fedora и других дистрибутивов (распакуй и запусти `./v2crack-linux`; требуется системный `webkit2gtk-4.1`).
 
 Linux-клиент написан на **Rust + WebKitGTK (`wry` / `tao`)** с тем же Material 3 интерфейсом, системным треем (`ksni`), автонастройкой прокси GNOME/KDE и режимом TUN через `pkexec`. Проверка обновлений на Linux отслеживает только релизы с Linux-пакетами.
 
@@ -67,14 +67,14 @@ Linux-клиент написан на **Rust + WebKitGTK (`wry` / `tao`)** с �
 
 | Путь | Назначение |
 |---|---|
-| `V2CrackPC.cs` | Окно WinForms, трей, WebView2-мост, автозапуск и проверка обновлений |
+| `v2crackPC.cs` | Окно WinForms, трей, WebView2-мост, автозапуск и проверка обновлений |
 | `ConnectionController.cs` | Запуск/остановка ядра, маршрутизация, системный прокси Windows и TUN |
 | `ProfileImporter.cs` | Импорт ссылок/JSON/подписок, генерация конфигов Xray, пинг |
 | `CoreTrafficMonitor.cs` | Сбор счётчиков скорости и объёма трафика |
 | `ui/` | Интерфейс Windows (`index.html`, `lucide.min.js`, `qr.js`) |
 | `linux/` | Нативный Linux-клиент на Rust + WebKitGTK (`Cargo.toml`, `src/`, `ui/`) |
-| `V2CrackPC.iss` | Скрипт установщика Inno Setup 6 |
-| `build-installer.ps1` | Сборка `V2CrackPC-Setup.exe` и `V2CrackPC-Portable-x64.zip` |
+| `v2crackPC.iss` | Скрипт установщика Inno Setup 6 |
+| `build-installer.ps1` | Сборка `v2crackPC-Setup.exe` и `v2crackPC-Portable-x64.zip` |
 
 ---
 
@@ -82,17 +82,17 @@ Linux-клиент написан на **Rust + WebKitGTK (`wry` / `tao`)** с �
 
 Требуется встроенный в Windows .NET Framework 4.x (`csc.exe`), DLL WebView2 и папка `cores/` (`xray` + `qwdtt`) в каталоге `runtime\`.
 
-Сборка `V2CrackPC.exe`:
+Сборка `v2crackPC.exe`:
 
 ```powershell
 $csc = Join-Path $env:windir 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 $stage = Join-Path $PWD 'runtime'
-& $csc /nologo /target:winexe /platform:x64 /codepage:65001 /win32icon:V2CrackPC.ico "/out:$stage/V2CrackPC.exe" `
+& $csc /nologo /target:winexe /platform:x64 /codepage:65001 /win32icon:v2crackPC.ico "/out:$stage/v2crackPC.exe" `
   /reference:System.Drawing.dll /reference:System.Windows.Forms.dll `
   /reference:System.Web.dll /reference:System.Web.Extensions.dll `
   "/reference:$stage/Microsoft.Web.WebView2.Core.dll" `
   "/reference:$stage/Microsoft.Web.WebView2.WinForms.dll" `
-  V2CrackPC.cs ConnectionController.cs ProfileImporter.cs CoreTrafficMonitor.cs
+  v2crackPC.cs ConnectionController.cs ProfileImporter.cs CoreTrafficMonitor.cs
 ```
 
 Сборка установщика и портативного архива (требуется [Inno Setup 6](https://jrsoftware.org/isinfo.php)):

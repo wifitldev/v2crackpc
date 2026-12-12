@@ -74,9 +74,9 @@ impl ksni::Tray for V2CrackTray {
     }
     fn title(&self) -> String {
         if self.connected {
-            "V2Crack Linux (Online)".into()
+            "v2crackPC Linux (Online)".into()
         } else {
-            "V2Crack Linux".into()
+            "v2crackPC Linux".into()
         }
     }
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
@@ -93,7 +93,7 @@ impl ksni::Tray for V2CrackTray {
         use ksni::menu::*;
         vec![
             StandardItem {
-                label: "Открыть V2Crack".into(),
+                label: "Открыть v2crackPC".into(),
                 activate: Box::new(|this: &mut Self| {
                     let _ = this.proxy.send_event(UserEvent::ShowWindow);
                 }),
@@ -897,7 +897,7 @@ fn handle_ipc(
             rt.spawn(async move {
                 let client = match reqwest::Client::builder()
                     .timeout(std::time::Duration::from_secs(10))
-                    .user_agent("V2CrackLinux")
+                    .user_agent("v2crackPC-Linux")
                     .build()
                 {
                     Ok(c) => c,
@@ -986,7 +986,7 @@ fn handle_ipc(
                     .map(|e| e.to_string_lossy().to_string())
                     .unwrap_or_else(|_| "v2crack-linux".into());
                 let desktop = format!(
-                    "[Desktop Entry]\nType=Application\nName=V2Crack Linux\nExec={}\nX-GNOME-Autostart-enabled=true\n",
+                    "[Desktop Entry]\nType=Application\nName=v2crackPC Linux\nExec={}\nX-GNOME-Autostart-enabled=true\n",
                     exe
                 );
                 let _ = std::fs::write(&p, desktop);
@@ -1023,7 +1023,7 @@ fn main() -> wry::Result<()> {
 
     let win_icon = WindowIcon::from_rgba(ICON_RGBA.to_vec(), 64, 64).ok();
     let window = WindowBuilder::new()
-        .with_title("V2Crack Linux")
+        .with_title("v2crackPC Linux")
         .with_window_icon(win_icon)
         .with_inner_size(LogicalSize::new(1080.0, 720.0))
         .with_min_inner_size(LogicalSize::new(780.0, 560.0))

@@ -66,14 +66,14 @@ Write-Host "3/4 Building Inno Setup installer with LZMA2 compression..."
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
 
 Write-Host "4/4 Building portable ZIP archive (with portable.flag for self-contained data/)..."
-$portableZip = Join-Path $dist 'V2CrackPC-Portable-x64.zip'
+$portableZip = Join-Path $dist 'v2crackPC-Portable-x64.zip'
 if (Test-Path $portableZip) { Remove-Item -Force $portableZip }
 Set-Content -Path (Join-Path $stage 'portable.flag') -Value "V2CrackPC portable mode: profiles and settings are stored in .\data\" -Encoding UTF8
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $portableZip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 
 Remove-Item -Recurse -Force $stage
-$setupInfo = Get-Item (Join-Path $dist 'V2CrackPC-Setup.exe')
+$setupInfo = Get-Item (Join-Path $dist 'v2crackPC-Setup.exe')
 $zipInfo = Get-Item $portableZip
 Write-Host ("Done: {0} ({1:N2} MB)" -f $setupInfo.FullName, ($setupInfo.Length / 1MB))
 Write-Host ("Done: {0} ({1:N2} MB)" -f $zipInfo.FullName, ($zipInfo.Length / 1MB))
