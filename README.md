@@ -1,9 +1,10 @@
 # V2CrackPC
 
-VPN-клиент для **Windows 10 / 11 x64** на базе **Xray 26**, **WinForms** и **WebView2** с интерфейсом в стиле Material 3.
+VPN-клиент для **Windows 10 / 11 x64** и **Linux x64** на базе **Xray 26** с интерфейсом в стиле Material 3.
 
-- **Скачать (установщик и портативная версия):** [Releases](https://github.com/wifitldev/v2crackpc/releases)
-- **Telegram-канал и версия для Android:** [t.me/v2crackNG](https://t.me/v2crackNG)
+- **Скачать (Windows + Linux):** [Releases](https://github.com/wifitldev/v2crackpc/releases)
+- **Версия для Android (V2CrackNG) и Telegram-канал:** [t.me/v2crackNG](https://t.me/v2crackNG)
+- **Версия для роутеров OpenWrt:** [wifitldev/v2crack-openwrt](https://github.com/wifitldev/v2crack-openwrt)
 
 ---
 
@@ -45,10 +46,20 @@ VPN-клиент для **Windows 10 / 11 x64** на базе **Xray 26**, **Win
 
 ## Установка
 
+### Windows x64
 1. **`V2CrackPC-Setup.exe`** — стандартный установщик Windows (можно поставить для текущего пользователя без прав администратора или для всех пользователей). Данные хранятся в `%LOCALAPPDATA%\V2CrackPC`.
 2. **`V2CrackPC-Portable-x64.zip`** — портативная версия без установки. Распакуй в любую папку и запускай `V2CrackPC.exe`: при наличии файла `portable.flag` все профили, настройки и данные WebView2 хранятся прямо в подпапке `data\`.
 
 Для работы интерфейса требуется **Microsoft Edge WebView2 Runtime** (предустановлен в Windows 11 и большинстве версий Windows 10).
+
+### Linux x64 (Ubuntu 24.04+, Debian 13, Mint, Fedora, Arch)
+1. **`V2CrackLinux-x64.deb`** — пакет для Ubuntu / Debian / Linux Mint (уже включает `xray`, `geoip.dat`, `geosite.dat`, иконку и ярлык в меню):
+   ```sh
+   sudo apt install ./V2CrackLinux-x64.deb
+   ```
+2. **`V2CrackLinux-x64.tar.gz`** — портативная версия для Arch, Fedora и других дистрибутивов (распакуй и запусти `./v2crack-linux`; требуется системный `webkit2gtk-4.1`).
+
+Linux-клиент написан на **Rust + WebKitGTK (`wry` / `tao`)** с тем же Material 3 интерфейсом, системным треем (`ksni`), автонастройкой прокси GNOME/KDE и режимом TUN через `pkexec`. Проверка обновлений на Linux отслеживает только релизы с Linux-пакетами.
 
 ---
 
@@ -60,7 +71,8 @@ VPN-клиент для **Windows 10 / 11 x64** на базе **Xray 26**, **Win
 | `ConnectionController.cs` | Запуск/остановка ядра, маршрутизация, системный прокси Windows и TUN |
 | `ProfileImporter.cs` | Импорт ссылок/JSON/подписок, генерация конфигов Xray, пинг |
 | `CoreTrafficMonitor.cs` | Сбор счётчиков скорости и объёма трафика |
-| `ui/` | Интерфейс (`index.html`, `lucide.min.js`, `qr.js`) |
+| `ui/` | Интерфейс Windows (`index.html`, `lucide.min.js`, `qr.js`) |
+| `linux/` | Нативный Linux-клиент на Rust + WebKitGTK (`Cargo.toml`, `src/`, `ui/`) |
 | `V2CrackPC.iss` | Скрипт установщика Inno Setup 6 |
 | `build-installer.ps1` | Сборка `V2CrackPC-Setup.exe` и `V2CrackPC-Portable-x64.zip` |
 

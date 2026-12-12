@@ -1,0 +1,2186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:">
+<title>V2Crack Linux</title>
+<style>
+  :root {color-scheme:dark}
+  body {margin:0;background:#11141a;color:#e2e8f4}
+</style>
+<script src="lucide.min.js"></script>
+<script src="qr.js"></script>
+</head>
+<body>
+<style>
+#relay-m3 {
+  color-scheme:dark;
+  --gutter:clamp(12px,2.4vw,48px);
+  --spacing:clamp(8px,1.3vw,24px);
+  --surface:#0b0d12;
+  --low:#12161e;
+  --tile-surface:var(--low);
+  --high:#1b222d;
+  --ink:#e2e8f4;
+  --muted:#bdc9dc;
+  --edge:#8e9eb6;
+  --primary:#a4caff;
+  --on-primary:#07345b;
+  --primary-container:#102c45;
+  --on-primary-container:#d4e5ff;
+  --secondary:#35485f;
+  --on-secondary:#dbe8ff;
+  --nav-selected:#28374c;
+  --nav-indicator:#12334e;
+  --nav-ink:#dbe8ff;
+  --wallpaper-accent:#a4caff;
+  --online:#164b40;
+  --on-online:#a9eed7;
+  --danger:#ffb4ab;
+  --on-danger:#59001a;
+  font:500 14px/1.45 Roboto,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:var(--surface);
+  position:relative;
+  isolation:isolate;
+  height:100dvh;
+  display:grid;
+  grid-template:"nav head" auto "nav main" minmax(0,1fr) / clamp(76px,8vw,156px) minmax(0,1fr);
+}
+#relay-m3[data-background="accent"] {background:color-mix(in srgb,var(--wallpaper-accent) 24%,var(--surface))}
+#relay-m3[data-background="image"]::before {content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#11141a85,#11141a85),var(--wallpaper);background-size:cover;background-position:center;pointer-events:none}
+#relay-m3:is([data-background="image"],[data-background="accent"]) nav {background-color:color-mix(in srgb,var(--low) 87%,transparent)}
+#relay-m3:is([data-background="image"],[data-background="accent"]) :is(.route-panel,.traffic div,.block,.profile-card,.profile-toolbar,.settings-row,.list>.line) {background-color:color-mix(in srgb,var(--tile-surface) 92%,transparent)}
+#relay-m3:is([data-background="image"],[data-background="accent"]) .profile-card:has(.profile-item[aria-pressed="true"]) {background-color:var(--secondary)}
+#relay-m3 * {box-sizing:border-box}
+#relay-m3 [hidden] {display:none!important}
+#relay-m3 button {font:inherit;color:inherit;border:0;background:none}
+#relay-m3 button:focus-visible {outline:2px solid var(--primary);outline-offset:3px}
+#relay-m3 button:hover {box-shadow:inset 0 0 0 1000px color-mix(in srgb,currentColor 8%,transparent)}
+#relay-m3 svg {width:20px;height:20px;flex:none}
+#relay-m3 header {grid-area:head;min-width:0;min-height:clamp(56px,8vh,92px);padding:10px var(--gutter);display:flex;align-items:center;gap:10px}
+#relay-m3 .brand {font-size:clamp(19px,1.8vw,32px);font-weight:650;letter-spacing:-.04em}
+#relay-m3 .brand-icon {background:var(--primary);color:var(--on-primary);border-radius:11px;width:32px;height:32px;display:grid;place-items:center}
+#relay-m3 .demo {margin-left:auto;color:var(--muted);font-size:12px}
+#relay-m3 .layout {display:contents}
+#relay-m3 nav {grid-area:nav;display:grid;grid-template-rows:repeat(4,minmax(48px,1fr));gap:4px;padding:6px;background:var(--low);border-right:1px solid var(--high)}
+#relay-m3 .logs-page {display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}
+#relay-m3 .log-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#relay-m3 .log-toolbar h2 {margin:0}
+#relay-m3 .log-tools {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#relay-m3 .log-tools button {border:1px solid var(--edge);border-radius:100px;padding:7px 12px}
+#relay-m3 .log-output {margin:0;padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px;background:var(--tile-surface);color:var(--ink);font:13px/1.6 Consolas,monospace}
+#relay-m3 nav button {display:grid;place-content:center;justify-items:center;gap:6px;width:100%;min-width:0;border-radius:22px;padding:4px 0;font-size:clamp(11px,1vw,17px);color:var(--muted)}
+#relay-m3 .indicator {width:56px;height:32px;border-radius:20px;display:grid;place-items:center}
+#relay-m3 nav button[aria-current] {background:var(--nav-selected);color:var(--nav-ink);font-weight:650}
+#relay-m3 nav button[aria-current] .indicator {background:var(--nav-indicator);color:var(--nav-ink)}
+#relay-m3 main {grid-area:main;display:grid;grid-template-rows:minmax(0,1fr);padding:2px var(--gutter) var(--gutter);min-width:0;min-height:0;overflow:auto}
+#relay-m3 h2,#relay-m3 h3,#relay-m3 p {margin:0;color:inherit}
+#relay-m3 h2 {font-size:26px;font-weight:500;letter-spacing:-.035em;margin-bottom:12px}
+#relay-m3 h3 {font-size:16px;font-weight:650}
+#relay-m3 .overview {display:grid;align-content:start;gap:clamp(8px,1.35vh,18px);min-width:0}
+#relay-m3 .hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);align-items:center;gap:12px;padding:clamp(14px,3.8vh,40px) clamp(14px,3vw,50px);border-radius:28px;background:var(--primary-container);color:var(--on-primary-container);transition:background .22s}
+#relay-m3[data-status="online"]:not([data-custom-panels]) .hero {background:var(--online);color:var(--on-online)}
+#relay-m3 .headline {font-size:clamp(24px,3.5vw,58px);line-height:1.06;font-weight:600;letter-spacing:-.045em;overflow-wrap:anywhere;margin-bottom:5px}
+#relay-m3 .hero p {font-size:clamp(12px,1.15vw,18px);overflow-wrap:anywhere}
+#relay-m3 .route-panel {background:var(--tile-surface);border-radius:24px;padding:clamp(10px,2vh,24px) clamp(12px,3vw,48px)}
+#relay-m3 .route {--node-size:clamp(34px,4.3vw,58px);width:100%;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(14px,2fr) minmax(0,1fr);align-items:start;gap:7px}
+#relay-m3 .route-node {display:grid;justify-items:center;gap:6px;font-size:clamp(12px,1.2vw,20px);font-weight:650;overflow-wrap:anywhere;min-width:0}
+#relay-m3 .route-node .icon {width:var(--node-size);height:var(--node-size);border-radius:50%;background:var(--secondary);color:var(--on-secondary)}
+#relay-m3 .route-node .icon svg {width:48%;height:48%}
+#relay-m3 .route-track {position:relative;display:flex;align-items:center;justify-content:center;gap:0;margin-top:calc(var(--node-size) / 2)}
+#relay-m3 .route-track::before,#relay-m3 .route-track::after {content:"";flex:1;border-top:2px dashed currentColor;opacity:.5}
+#relay-m3 .route-track::after {flex:0;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:-6px}
+#relay-m3[data-status="online"] .route-track::before {border-top-style:solid;opacity:1}
+#relay-m3[data-status="online"] .route-track::after {opacity:1}
+#relay-m3 .packet {display:none;position:absolute;top:50%;width:clamp(7px,3vw,34px);height:4px;border-radius:100px;background:currentColor;box-shadow:0 0 8px currentColor;transform:translate(-50%,-50%);pointer-events:none}
+#relay-m3[data-status="pending"] .packet-up {display:block;animation:relay-packet 750ms ease-in-out infinite}
+#relay-m3[data-status="online"] .packet-up {display:block;animation:relay-packet 1.65s linear infinite}
+#relay-m3[data-status="online"] .packet-down {display:block;top:calc(50% + 4px);opacity:.7;animation:relay-packet 1.9s linear infinite reverse}
+#relay-m3[data-status="online"] .route-node .icon {background:var(--on-online);color:var(--online)}
+@keyframes relay-packet {from{left:4%} to{left:96%}}
+#relay-m3 .traffic {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin:0;text-align:left}
+#relay-m3 .traffic div {display:grid;gap:3px;min-width:0;padding:clamp(7px,1.3vw,20px);border-radius:16px;background:var(--tile-surface)}
+#relay-m3 .traffic dt {display:flex;align-items:center;gap:4px;font-size:clamp(10px,1vw,16px);overflow-wrap:anywhere}
+#relay-m3 .traffic dt svg {width:14px;height:14px}
+#relay-m3 .traffic dd {margin:0;font-size:clamp(12px,1.4vw,25px);font-weight:650;font-variant-numeric:tabular-nums}
+#relay-m3 .traffic dd small {display:block;color:var(--muted);font-size:clamp(10px,1vw,15px);font-weight:500}
+#relay-m3 .connection-controls {display:grid;justify-items:center;gap:8px;width:100%}
+#relay-m3 .connection-controls .mode-switch {width:min(100%,156px);border-color:currentColor}
+#relay-m3 .connection-controls .mode-switch button {min-height:32px;font-size:12px}
+#relay-m3 .connect {display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:clamp(44px,6.2vh,62px);padding:0 8px;border-radius:100px;background:var(--primary);color:var(--on-primary);font-size:clamp(13px,1.25vw,21px);font-weight:650}
+#relay-m3[data-status="online"]:not([data-custom-controls]) .connect {background:var(--on-online);color:var(--online)}
+#relay-m3 .stack {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+#relay-m3 .block {background:var(--tile-surface);border-radius:16px;padding:4px 9px;display:flex;align-items:stretch;gap:6px;min-width:0;min-height:52px}
+#relay-m3 .core-row {justify-content:space-between;align-items:center}
+#relay-m3 .core-row .segments {width:68%}
+#relay-m3 .core-row h3 {padding-inline-start:4px}
+#relay-m3 .label {color:var(--muted);font-size:12px}
+#relay-m3 .line {width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:0;border-radius:12px;min-height:44px}
+#relay-m3 .icon {width:38px;height:38px;border-radius:13px;background:var(--secondary);color:var(--on-secondary);display:grid;place-items:center;flex:none}
+#relay-m3 .line-copy {display:grid;flex:1;min-width:0}
+#relay-m3 .line-copy strong {font-size:15px;font-weight:650;overflow-wrap:anywhere}
+#relay-m3 .segments {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:100px;overflow:hidden}
+#relay-m3 .segments button {min-width:0;min-height:44px;padding:0 4px;display:flex;justify-content:center;align-items:center;gap:4px;white-space:nowrap;position:relative}
+#relay-m3 .segments button+button {border-left:1px solid var(--edge)}
+#relay-m3 .segments button[aria-pressed="true"] {background:var(--secondary);color:var(--on-secondary)}
+#relay-m3 .segments button:focus-visible {outline-offset:-3px}
+#relay-m3 .segments svg {width:15px;height:15px}
+#relay-m3 .segments button[aria-pressed="false"] .selected-icon {display:none}
+#relay-m3 .list {display:grid;gap:5px}
+#relay-m3 .list>.line,#relay-m3 .settings-row {background:var(--tile-surface);padding:14px 18px;border-radius:8px;min-height:64px}
+#relay-m3 .list>:first-child {border-top-left-radius:24px;border-top-right-radius:24px}
+#relay-m3 .list>:last-child {border-bottom-left-radius:24px;border-bottom-right-radius:24px}
+#relay-m3 .list button[aria-pressed="true"] {background:var(--secondary);color:var(--on-secondary)}
+#relay-m3 .list button[aria-pressed="false"] .selected-icon {visibility:hidden}
+#relay-m3 .settings-row {display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+#relay-m3 .port-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#relay-m3 .port-controls input[type="number"] {width:112px;min-height:40px;padding:0 10px;border:1px solid var(--edge);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit}
+#relay-m3 .port-controls button {min-height:40px;border-radius:100px;padding:0 14px;background:var(--secondary);color:var(--on-secondary)}
+#relay-m3 .mode-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#relay-m3 .mode-controls .segments button {padding:0 14px}
+#relay-m3 .settings-action-btn {min-height:40px;border-radius:100px;padding:0 14px;border:1px solid var(--edge);background:var(--surface);color:var(--ink)}
+#relay-m3 .toggle-controls {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#relay-m3 .toggle-controls label {display:inline-flex;align-items:center;gap:7px;min-height:36px;cursor:pointer}
+#relay-m3 .toggle-controls input[type="checkbox"] {width:16px;height:16px;margin:0;accent-color:var(--primary)}
+#relay-m3 .about-header {display:flex;align-items:center;gap:12px}
+#relay-m3 .about-header .brand-icon {width:40px;height:40px;border-radius:14px}
+#relay-m3 .about-update {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#relay-m3 .about-links {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px}
+#relay-m3 .about-link {display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--edge);border-radius:16px;background:color-mix(in srgb,var(--surface) 72%,transparent);text-align:left}
+#relay-m3 .about-link .icon {width:36px;height:36px;border-radius:11px}
+#relay-m3 .about-link .about-ext {width:16px;height:16px;color:var(--muted);flex:none}
+#relay-m3 [data-port-message]:empty {display:none}
+#relay-m3 .accent-row {display:grid;justify-content:stretch;gap:10px}
+#relay-m3 .accent-zones {display:flex;gap:6px;flex-wrap:wrap}
+#relay-m3 .accent-zones button {display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:1px solid var(--edge);border-radius:100px}
+#relay-m3 .accent-zones button[aria-pressed="true"] {border-color:var(--ink);background:var(--low);font-weight:650}
+#relay-m3 .accent-zones i {width:11px;height:11px;border:1px solid var(--edge);border-radius:50%;background:var(--zone-color)}
+#relay-m3 [data-accent-hint]:empty {display:none}
+#relay-m3 .accent-palette {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#relay-m3 .accent-palette button {width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid var(--edge);border-radius:13px;background:var(--swatch);color:var(--swatch-ink);font-weight:750}
+#relay-m3 .accent-palette button[aria-pressed="true"] {outline:2px solid var(--ink);outline-offset:2px}
+#relay-m3 .hex-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#relay-m3 .hex-controls input {width:112px;min-height:40px;padding:0 10px;border:1px solid var(--edge);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit}
+#relay-m3 .hex-controls button {min-height:40px;padding:0 14px;border-radius:100px;border:1px solid var(--edge)}
+#relay-m3 [data-accent-message]:empty {display:none}
+#relay-m3 .appearance-fold {display:block;min-height:0;padding:0 15px}
+#relay-m3 .appearance-fold summary {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;list-style:none;font-weight:650}
+#relay-m3 .appearance-fold summary::-webkit-details-marker {display:none}
+#relay-m3 .appearance-fold summary::after {content:"";width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:3px}
+#relay-m3 .appearance-fold[open] summary::after {transform:rotate(225deg)}
+#relay-m3 .appearance-fold> :not(summary) {margin:0 0 12px}
+#relay-m3 .theme-palette {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:3px}
+#relay-m3 .theme-palette button {display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%}
+#relay-m3 .theme-palette button:hover {box-shadow:none}
+#relay-m3 .theme-palette button:hover .theme-wheel {filter:brightness(1.12)}
+#relay-m3 .theme-palette button[aria-pressed="true"] {box-shadow:0 0 0 2px var(--ink)}
+#relay-m3 .theme-wheel {width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent);background:conic-gradient(var(--t-controls) 0 25%,var(--t-panels) 25% 50%,var(--t-navigation) 50% 75%,var(--t-background) 75% 100%)}
+#relay-m3 .background-row {display:grid;justify-content:stretch;gap:8px}
+#relay-m3 .background-options {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#relay-m3 .background-options .segments button {min-height:38px;padding:0 10px}
+#relay-m3 .background-options>button {min-height:38px;border:1px solid var(--edge);border-radius:100px;padding:0 12px}
+#relay-m3 [data-background-note]:empty {display:none}
+#relay-m3 .ping-method {min-height:40px;padding:0 10px;border:1px solid var(--edge);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit}
+#relay-m3 code {overflow-wrap:anywhere}
+#relay-m3 .profile-page {display:grid;grid-template-rows:auto auto auto auto auto minmax(0,1fr);gap:6px;min-height:0;min-width:0}
+#relay-m3 .profile-heading {display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+#relay-m3 .profile-heading h2 {margin:0}
+#relay-m3 .profile-heading .label {white-space:nowrap}
+#relay-m3 .profile-toolbar {display:flex;align-items:center;gap:6px;min-width:0;background:var(--tile-surface);border-radius:16px;padding:4px 8px}
+#relay-m3 .profile-toolbar .copy {display:grid;flex:1;min-width:0;overflow-wrap:anywhere}
+#relay-m3 .profile-toolbar .copy .label {overflow-wrap:anywhere}
+#relay-m3 .profile-toolbar button {min-width:40px;min-height:40px;display:grid;place-items:center;border-radius:100px;padding:0}
+#relay-m3 .profile-toolbar button:disabled {opacity:.55}
+#relay-m3 .profile-toolbar .ping-all {padding:0 10px;border:1px solid var(--edge);font-size:12px;line-height:1.15}
+#relay-m3 .profile-toolbar .ping-all:disabled {opacity:.55}
+#relay-m3 .profile-filters {display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+#relay-m3 .profile-filters input {flex:1;min-width:140px;min-height:34px;padding:0 12px;border:1px solid var(--edge);border-radius:100px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
+#relay-m3 .profile-filters button {min-height:34px;padding:0 11px;border:1px solid var(--edge);border-radius:100px;font-size:12px;white-space:nowrap}
+#relay-m3 .profile-filters button[aria-pressed="true"] {background:var(--secondary);border-color:transparent;color:var(--on-secondary);font-weight:650}
+#relay-m3 .profile-filters button:disabled {opacity:.5}
+#relay-m3 .hero-extra {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+#relay-m3 .hero-pill {display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 11px;border:1px solid currentColor;border-radius:100px;font-size:12px;opacity:.9}
+#relay-m3 .hero-pill:disabled {opacity:.5}
+#relay-m3 .hero-pill svg {width:14px;height:14px}
+#relay-m3 .ip-badge {font-size:12px;opacity:.9;font-variant-numeric:tabular-nums}
+#relay-m3 .ip-badge:empty {display:none}
+#relay-m3 .routing-error {color:var(--danger);font-size:12px;margin:4px 0 0}
+#relay-m3 .routing-error:empty {display:none}
+#relay-m3 .group-strip {display:flex;align-items:center;gap:5px;min-width:0}
+#relay-m3 .group-strip>button {flex:none;display:grid;place-items:center;min-height:42px;width:36px;border-radius:14px;background:var(--low)}
+#relay-m3 .group-strip .add-group {width:46px;background:var(--primary);color:var(--on-primary)}
+#relay-m3 .group-strip .paste-group {width:40px;background:var(--secondary);color:var(--on-secondary)}
+#relay-m3 .group-tabs {display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin;padding:3px}
+#relay-m3 .group-tabs button {display:flex;align-items:center;gap:5px;flex:none;max-width:235px;min-height:40px;padding:0 11px;border:1px solid var(--edge);border-radius:15px}
+#relay-m3 .group-tabs button span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#relay-m3 .group-tabs button[aria-pressed="true"] {background:var(--secondary);border-color:transparent;color:var(--on-secondary);font-weight:650}
+#relay-m3 .group-tabs svg {width:15px;height:15px}
+#relay-m3 .group-menu {position:fixed;z-index:5;min-width:190px;padding:4px;background:var(--surface);border:1px solid var(--edge);border-radius:14px;box-shadow:0 6px 24px #0005}
+#relay-m3 .group-menu button {width:100%;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;text-align:left;border-radius:9px}
+#relay-m3 .group-menu button[data-menu-action="deleteGroup"],#relay-m3 .group-menu button[data-menu-action="deleteProfile"] {color:var(--danger)}
+#relay-m3 .group-dialog {width:min(92vw,460px);max-height:88dvh;border:1px solid var(--edge);border-radius:24px;padding:20px;background:var(--surface);color:var(--ink)}
+#relay-m3 .group-dialog.config-dialog {width:min(94vw,680px)}
+#relay-m3 .group-dialog .config-preview {max-height:55dvh;min-height:180px;margin:8px 0}
+#relay-m3 .group-dialog .dialog-label-row {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#relay-m3 .group-dialog .dialog-inline-btn {min-height:28px;padding:0 10px;border:1px solid var(--edge);border-radius:100px;font-size:12px}
+#relay-m3 .qr-box {display:grid;place-items:center;padding:8px 0;min-height:120px}
+#relay-m3 .group-dialog::backdrop {background:#080c16a8}
+#relay-m3 .group-dialog form {display:grid;gap:10px}
+#relay-m3 .group-dialog label {display:grid;gap:4px}
+#relay-m3 .group-dialog input,#relay-m3 .group-dialog textarea,#relay-m3 .group-dialog select {width:100%;min-width:0;border:1px solid var(--edge);border-radius:12px;background:var(--low);color:var(--ink);font:inherit;padding:8px}
+#relay-m3 .group-dialog input[type="checkbox"] {width:auto;padding:0}
+#relay-m3 .group-dialog textarea {min-height:94px;resize:vertical}
+#relay-m3 .dialog-actions {display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;align-items:center}
+#relay-m3 .dialog-actions button {min-height:40px;border-radius:100px;padding:0 14px}
+#relay-m3 .dialog-actions button[type="submit"],#relay-m3 .dialog-actions button[data-primary="true"] {background:var(--primary);color:var(--on-primary)}
+#relay-m3 .dialog-actions button[data-danger="true"] {background:var(--danger);color:var(--on-danger)}
+#relay-m3 [data-import-message]:empty {display:none}
+#relay-m3 .profile-results {grid-row:6;min-height:0;overflow:auto;scrollbar-gutter:stable;padding:2px 6px 3px 2px}
+#relay-m3 .profile-results .profile-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,246px),1fr));gap:8px;align-content:start}
+#relay-m3 .profile-card {display:grid;grid-template-rows:1fr auto;min-width:0;background:var(--tile-surface);border-radius:16px;padding:5px 7px}
+#relay-m3 .profile-card:has(.profile-item[aria-pressed="true"]) {background:var(--secondary);color:var(--on-secondary)}
+#relay-m3 .profile-card:hover {box-shadow:inset 0 0 0 1px var(--edge)}
+#relay-m3 .profile-card:has(.profile-item:focus-visible) {outline:2px solid var(--primary);outline-offset:2px}
+#relay-m3 .profile-card:has(.profile-item:enabled) {cursor:pointer}
+#relay-m3 .profile-card .profile-item {display:grid;text-align:left;gap:4px;padding:6px;border-radius:10px;min-width:0;background:transparent}
+#relay-m3 .profile-card-title {display:flex;align-items:flex-start;justify-content:space-between;gap:6px;font-size:14px;overflow-wrap:anywhere}
+#relay-m3 .profile-meta {display:flex;flex-wrap:wrap;gap:4px}
+#relay-m3 .profile-meta span {background:var(--surface);border-radius:6px;padding:2px 6px;font-size:11px;overflow-wrap:anywhere;min-width:0}
+#relay-m3 .profile-item .profile-check {flex:none;color:var(--primary);visibility:hidden}
+#relay-m3 .profile-item[aria-pressed="true"] .profile-check {visibility:visible}
+#relay-m3 .profile-ping-row {display:flex;align-items:center;gap:6px;padding:3px 4px 0;min-width:0;cursor:default}
+#relay-m3 .profile-ping-row output {margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#relay-m3 .profile-ping-row button {flex:none}
+#relay-m3 .profile-ping-row button {min-height:30px;padding:0 7px;border-radius:100px;border:1px solid var(--edge);font-size:12px}
+#relay-m3 .profile-ping-row button:disabled {opacity:.55}
+#relay-m3 .profile-ping-row .move-server {padding:0 5px}
+#relay-m3 .move-server svg {width:15px;height:15px;vertical-align:middle}
+@media(min-width:1050px) {
+  #relay-m3 .hero {grid-template-columns:minmax(0,1fr) minmax(0,clamp(230px,24vw,390px))}
+  #relay-m3 .stack {gap:var(--spacing)}
+  #relay-m3 .stack .block {border-radius:20px;padding:8px clamp(12px,1.4vw,26px)}
+  #relay-m3 .segments button {min-height:clamp(44px,6vh,66px);font-size:clamp(14px,1.1vw,21px)}
+  #relay-m3 .line-copy strong,#relay-m3 h3,#relay-m3 .settings-row strong {font-size:clamp(16px,1.5vw,27px)}
+  #relay-m3 .label {font-size:clamp(13px,1.05vw,19px)}
+  #relay-m3 .line .icon {width:clamp(42px,4vw,72px);height:clamp(42px,4vw,72px)}
+  #relay-m3 .line .icon svg {width:45%;height:45%}
+  #relay-m3 main>[data-panel="settings"] .list {gap:clamp(6px,1.1vh,12px)}
+}
+@media(max-width:390px) {
+  #relay-m3 {grid-template-columns:74px minmax(0,1fr)}
+  #relay-m3 main,#relay-m3 header {padding-inline:8px}
+  #relay-m3 .block {padding-inline:9px}
+  #relay-m3 nav button {font-size:11px}
+  #relay-m3 .brand {font-size:17px}
+  #relay-m3 .demo {font-size:11px}
+  #relay-m3 .hero {grid-template-columns:1fr;padding-inline:8px}
+  #relay-m3 .stack {grid-template-columns:1fr}
+  #relay-m3 .route {grid-template-columns:minmax(0,1fr) minmax(12px,.55fr) minmax(0,1fr);gap:4px}
+  #relay-m3 .traffic dt svg {display:none}
+  #relay-m3 .profile-toolbar>.icon {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  #relay-m3 .hero {transition:none}
+  #relay-m3 .route-track .packet {animation:none;left:50%}
+  #relay-m3 .route-track .packet-down {left:32%}
+}
+#relay-m3[data-panel-transparency] :is(.route-panel,.traffic div,.block,.profile-card,.profile-toolbar,.settings-row,.list>.line,.log-output) {background-color:color-mix(in srgb,var(--tile-surface) var(--panel-opacity),transparent)}
+#relay-m3[data-panel-transparency] nav {background-color:color-mix(in srgb,var(--low) var(--panel-opacity),transparent)}
+#relay-m3[data-panel-transparency] .hero {background-color:color-mix(in srgb,var(--primary-container) var(--panel-opacity),transparent)}
+#relay-m3[data-panel-transparency][data-status="online"]:not([data-custom-panels]) .hero {background-color:color-mix(in srgb,var(--online) var(--panel-opacity),transparent)}
+#relay-m3 .panel-transparency {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+#relay-m3 .panel-transparency input {flex:1;min-width:120px;accent-color:var(--primary)}
+#relay-m3 .panel-transparency output {min-width:5ch;text-align:right}
+#relay-m3[data-panel-transparency] .profile-card:has(.profile-item[aria-pressed="true"]) {background-color:color-mix(in srgb,var(--secondary) var(--panel-opacity),transparent);box-shadow:inset 0 0 0 1px var(--primary)}
+</style>
+
+<section id="relay-m3" aria-label="V2Crack Linux" data-status="offline">
+  <header><span class="brand-icon"><i data-lucide="shield" aria-hidden="true"></i></span><span class="brand">V2Crack Linux</span></header>
+  <div class="layout">
+    <nav aria-label="Разделы клиента">
+      <button type="button" class="cursor-interaction" data-view="home" aria-current="page"><span class="indicator"><i data-lucide="shield" aria-hidden="true"></i></span>Главная</button>
+      <button type="button" class="cursor-interaction" data-view="profiles"><span class="indicator"><i data-lucide="layers" aria-hidden="true"></i></span>Профили</button>
+      <button type="button" class="cursor-interaction" data-view="settings"><span class="indicator"><i data-lucide="settings" aria-hidden="true"></i></span>Настройки</button>
+      <button type="button" class="cursor-interaction" data-view="logs"><span class="indicator"><i data-lucide="list" aria-hidden="true"></i></span>Логи</button>
+    </nav>
+    <main>
+      <section data-panel="home" class="overview" aria-label="Подключение">
+        <div class="hero">
+          <div aria-live="polite">
+            <div class="headline" data-title>Отключён</div>
+            <p data-subtitle>Трафик идёт напрямую</p>
+            <div class="hero-extra">
+              <button type="button" class="hero-pill cursor-interaction" data-check-ip><i data-lucide="globe" aria-hidden="true"></i><span>Проверить IP</span></button>
+              <span class="ip-badge" data-ip-result></span>
+              <button type="button" class="hero-pill cursor-interaction" data-relaunch-admin hidden><i data-lucide="shield-alert" aria-hidden="true"></i><span>От имени администратора</span></button>
+            </div>
+          </div>
+          <div class="connection-controls">
+            <div class="segments mode-switch" role="group" aria-label="Режим подключения">
+              <button type="button" class="cursor-interaction" data-mode="proxy" aria-pressed="true">Прокси</button>
+              <button type="button" class="cursor-interaction" data-mode="tun" aria-pressed="false">TUN</button>
+            </div>
+            <button type="button" class="connect cursor-interaction" data-connect><i data-lucide="power" aria-hidden="true"></i><span>Подключить</span></button>
+          </div>
+        </div>
+        <div class="route-panel">
+          <div class="route" aria-label="Маршрут подключения">
+            <span class="route-node"><span class="icon"><i data-lucide="monitor" aria-hidden="true"></i></span>Этот ПК</span>
+            <span class="route-track" aria-hidden="true"><span class="packet packet-up"></span><span class="packet packet-down"></span></span>
+            <span class="route-node"><span class="icon"><i data-lucide="map-pin" aria-hidden="true"></i></span><span data-route-label>Сервер</span></span>
+          </div>
+        </div>
+          <dl class="traffic" aria-label="Трафик за сеанс">
+            <div><dt><i data-lucide="arrow-down" aria-hidden="true"></i>Загрузка</dt><dd><span data-download-rate>—</span><small data-received>—</small></dd></div>
+            <div><dt><i data-lucide="arrow-up" aria-hidden="true"></i>Отдача</dt><dd><span data-upload-rate>—</span><small data-sent>—</small></dd></div>
+            <div><dt>Всего за сеанс</dt><dd data-traffic-total>—</dd></div>
+          </dl>
+        <div class="stack">
+          <div class="block">
+            <button type="button" class="line cursor-interaction" data-view="profiles"><span class="icon"><i data-lucide="map-pin" aria-hidden="true"></i></span><span class="line-copy"><span class="label">Конфигурация</span><strong data-config-name>Выбрать сервер</strong></span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+          </div>
+          <div class="block core-row">
+            <h3>Ядро</h3>
+            <div class="segments" role="group" aria-label="Ядро">
+              <button type="button" class="cursor-interaction" data-core="Xray" aria-pressed="true"><span class="selected-icon"><i data-lucide="check" aria-hidden="true"></i></span>Xray</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="profile-page" data-panel="profiles" hidden>
+        <div class="profile-heading"><h2>Профили</h2><span class="label" data-profile-count></span></div>
+        <div class="group-strip">
+          <button type="button" class="add-group cursor-interaction" data-add-group aria-label="Добавить профиль, конфиг или подписку" title="Добавить"><i data-lucide="plus" aria-hidden="true"></i></button>
+          <button type="button" class="paste-group cursor-interaction" data-paste-import aria-label="Импорт из буфера" title="Импорт из буфера"><i data-lucide="clipboard-paste" aria-hidden="true"></i></button>
+          <button type="button" data-scroll-groups="-1" aria-label="Листать профили влево"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+          <div class="group-tabs" data-group-tabs role="group" aria-label="Профили и подписки"></div>
+          <button type="button" data-scroll-groups="1" aria-label="Листать профили вправо"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="profile-toolbar">
+          <span class="copy"><strong data-group-title></strong><span class="label" data-group-domain></span><span class="label" data-group-sub-info hidden></span></span>
+          <button type="button" class="ping-all cursor-interaction" data-ping-group>Пинг всех</button>
+          <button type="button" data-group-action="refreshGroup" aria-label="Обновить подписку" title="Обновить подписку"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
+        </div>
+        <div class="profile-filters">
+          <input type="search" data-profile-search placeholder="Поиск серверов…" aria-label="Поиск серверов">
+          <button type="button" class="cursor-interaction" data-sort-ping aria-pressed="false">По пингу</button>
+          <button type="button" class="cursor-interaction" data-select-fastest disabled>Самый быстрый</button>
+        </div>
+        <span class="label" data-import-message role="status"></span>
+        <div class="profile-results">
+          <div class="profile-grid" data-profile-list aria-label="Импортированные профили"></div>
+        </div>
+      </section>
+      <section class="logs-page" data-panel="logs" hidden>
+        <div class="log-toolbar">
+          <h2>Логи</h2>
+          <div class="log-tools">
+            <label><input type="checkbox" data-debug-logs> Подробные логи</label>
+            <button type="button" class="cursor-interaction" data-inspect-config>Конфиг Xray</button>
+            <button type="button" class="cursor-interaction" data-copy-logs>Скопировать</button>
+            <button type="button" class="cursor-interaction" data-clear-logs>Очистить</button>
+            <span class="label" data-log-notice role="status"></span>
+          </div>
+        </div>
+        <pre class="log-output" data-log-output tabindex="0" aria-label="Журнал текущего запуска"></pre>
+      </section>
+      <section data-panel="settings" hidden>
+        <h2>Настройки</h2>
+        <div class="settings-row">
+          <label for="relay-language"><strong>Язык интерфейса</strong></label>
+          <select id="relay-language" class="ping-method">
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="es">Español</option>
+            <option value="pt-BR">Português</option>
+            <option value="hi">हिन्दी</option>
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+        <div class="list">
+          <details class="settings-row appearance-fold">
+            <summary class="cursor-interaction">Готовые темы</summary>
+            <div class="theme-palette" data-theme-palette role="group" aria-label="Готовые темы"></div>
+          </details>
+          <details class="settings-row appearance-fold">
+            <summary class="cursor-interaction">Цвета интерфейса</summary>
+            <form class="accent-row" data-accent-form>
+              <span class="label" data-accent-current></span>
+              <div class="accent-zones" data-accent-zones role="group" aria-label="Что перекрасить"></div>
+              <span class="label" data-accent-hint></span>
+              <div class="accent-palette" data-accent-palette role="group" aria-label="Палитра акцентов"></div>
+              <div class="hex-controls">
+                <input id="relay-accent-hex" type="text" maxlength="7" placeholder="#FF784D" aria-label="Свой цвет HEX" spellcheck="false" required>
+                <button type="submit" class="cursor-interaction">Добавить в палитру</button>
+              </div>
+              <span class="label" data-accent-message role="status"></span>
+            </form>
+          </details>
+          <details class="settings-row appearance-fold">
+            <summary class="cursor-interaction">Фон приложения</summary>
+            <div class="background-row">
+              <div class="background-options">
+                <div class="segments" role="group" aria-label="Фон приложения">
+                  <button type="button" class="cursor-interaction" data-background-mode="default" aria-pressed="true">Стандартный</button>
+                  <button type="button" class="cursor-interaction" data-background-mode="accent" aria-pressed="false">Акцент</button>
+                  <button type="button" class="cursor-interaction" data-background-mode="image" aria-pressed="false">Фото</button>
+                </div>
+                <button type="button" class="cursor-interaction" data-pick-background hidden>Выбрать другой файл</button>
+                <input id="relay-background-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,.png,.jpg,.jpeg,.webp,.bmp" hidden>
+              </div>
+              <span class="label" role="status" data-background-note></span>
+            </div>
+            <div class="panel-transparency">
+              <label for="relay-panel-transparency">Прозрачность интерфейса</label>
+              <input id="relay-panel-transparency" type="range" min="0" max="100" step="1" value="0">
+              <output for="relay-panel-transparency" data-transparency-value>0%</output>
+            </div>
+          </details>
+          <div class="settings-row">
+            <div class="line-copy"><strong>Режим подключения</strong><span class="label" data-tun-admin-hint hidden>Для TUN нужны права администратора.</span></div>
+            <div class="mode-controls">
+              <div class="segments" role="group" aria-label="Режим подключения"><button type="button" class="cursor-interaction" data-mode="proxy" aria-pressed="true">Прокси</button><button type="button" class="cursor-interaction" data-mode="tun" aria-pressed="false">TUN</button></div>
+              <button type="button" class="settings-action-btn cursor-interaction" data-relaunch-admin-settings hidden>Перезапустить от администратора</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <strong>Запуск и автоподключение</strong>
+            <div class="toggle-controls">
+              <label><input id="relay-autostart" type="checkbox"> С системой (автозапуск)</label>
+              <label><input id="relay-autoconnect" type="checkbox"> Автоподключение</label>
+            </div>
+          </div>
+          <div class="settings-row">
+            <label for="relay-auto-update"><strong>Автообновление подписок</strong></label>
+            <select id="relay-auto-update" class="ping-method">
+              <option value="off">Отключено</option>
+              <option value="startup">При запуске</option>
+              <option value="6">Каждые 6 ч</option>
+              <option value="24">Каждые 24 ч</option>
+              <option value="provider">По заголовку подписки</option>
+            </select>
+          </div>
+          <form class="settings-row" data-proxy-port-form>
+            <div class="line-copy"><label for="relay-proxy-port"><strong>Локальный порт прокси</strong></label><span class="label" role="status" data-port-message></span></div>
+            <div class="port-controls"><input id="relay-proxy-port" type="number" min="1" max="65535" step="1" required><button type="submit" class="cursor-interaction">Сохранить</button></div>
+          </form>
+          <div class="settings-row">
+            <label for="relay-ping-method"><strong>Тип пинга</strong></label>
+            <select id="relay-ping-method" class="ping-method">
+              <option value="icmp">ICMP</option>
+              <option value="tcp">TCP</option>
+              <option value="proxy-get">Через прокси · GET</option>
+              <option value="proxy-head">Через прокси · HEAD</option>
+            </select>
+            <span class="label">WDTT и qWDTT проверяются через TURN/DTLS. Если звонок VK требует аккаунт, это будет указано в результате. Вход в VK пока недоступен.</span>
+          </div>
+          <div class="settings-row">
+            <label for="relay-fingerprint"><strong>Отпечаток REALITY</strong></label>
+            <select id="relay-fingerprint" class="ping-method">
+              <option value="firefox">Firefox</option>
+              <option value="chrome">Chrome</option>
+              <option value="edge">Edge</option>
+              <option value="safari">Safari</option>
+              <option value="ios">iOS</option>
+              <option value="android">Android</option>
+              <option value="profile">Из профиля</option>
+            </select>
+          </div>
+          <details class="settings-row appearance-fold">
+            <summary class="cursor-interaction">Маршрутизация</summary>
+            <p><label for="relay-routing-mode">Режим для остального трафика</label>
+              <select id="relay-routing-mode" class="ping-method">
+                <option value="profile">Из профиля</option>
+                <option value="vpn">Через VPN</option>
+                <option value="direct">Напрямую</option>
+                <option value="block">Блокировать</option>
+              </select>
+            </p>
+            <p><label for="relay-routing-strategy">Доменная стратегия</label>
+              <select id="relay-routing-strategy" class="ping-method">
+                <option value="profile">Из профиля</option>
+                <option value="AsIs">AsIs</option>
+                <option value="IPIfNonMatch">IPIfNonMatch</option>
+                <option value="IPOnDemand">IPOnDemand</option>
+              </select>
+            </p>
+            <p><label><input id="relay-routing-local" type="checkbox"> Локальные сети IPv4 и IPv6 напрямую</label></p>
+            <label for="relay-routing-rules">Правила сверху вниз</label>
+            <p>
+              <label for="relay-routing-country">Страна или территория</label>
+              <select id="relay-routing-country" class="ping-method" data-codes="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW ZZ"></select>
+              <button type="button" class="ping-method" data-routing-preset="domains">Домены напрямую</button>
+              <button type="button" class="ping-method" data-routing-preset="ip">IP напрямую</button>
+            </p>
+            <textarea id="relay-routing-rules" rows="4" maxlength="16000" style="box-sizing:border-box;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:8px" placeholder="direct domain example.org&#10;vpn ip 203.0.113.0/24&#10;block ip 2001:db8::/32"></textarea>
+            <p class="routing-error" data-routing-error role="status"></p>
+            <p class="label">Формат правила — действие vpn/direct/block, тип domain/ip и адрес. Изменения применятся при следующем подключении.</p>
+          </details>
+          <details class="settings-row appearance-fold">
+            <summary class="cursor-interaction">Поддержка протоколов</summary>
+            <p><strong>Подключение доступно:</strong> VLESS, VMess, Trojan, Shadowsocks, WireGuard и Hysteria 2 (включая mport и pinSHA256). Поддерживаются TLS-параметры pcs/vcn, gRPC multiMode и XHTTP extra. MASQUE можно добавить в формате JSON Xray.</p>
+            <p><strong>Экспериментальные:</strong> WDTT и qWDTT. Доступен тест TURN/DTLS. Если VK требует вход в аккаунт, проверка останавливается. Вход в VK и подключение через эти профили пока недоступны.</p>
+            <p><strong>Пока нет подключения:</strong> AmneziaWG, Hysteria 1, TUIC и ShadowsocksR.</p>
+          </details>
+          <details class="settings-row appearance-fold" open>
+            <summary class="cursor-interaction">О программе</summary>
+            <div class="about-header">
+              <span class="brand-icon"><i data-lucide="shield" aria-hidden="true"></i></span>
+              <div class="line-copy">
+                <strong>V2Crack Linux <span class="label" data-app-version>1.0.0-beta.4</span></strong>
+                <span class="label">Linux x64 · Rust · WebKitGTK · Xray</span>
+              </div>
+            </div>
+            <div class="about-update">
+              <button type="button" class="settings-action-btn cursor-interaction" data-check-update>Проверить обновления</button>
+              <button type="button" class="settings-action-btn cursor-interaction" data-open-release hidden>Открыть релиз</button>
+              <span class="label" data-update-status role="status"></span>
+            </div>
+            <div class="about-links">
+              <button type="button" class="about-link cursor-interaction" data-open-url="https://github.com/wifitldev/v2crackpc">
+                <span class="icon"><i data-lucide="code-2" aria-hidden="true"></i></span>
+                <span class="line-copy"><strong>Исходный код</strong><span class="label">github.com/wifitldev/v2crackpc</span></span>
+                <i class="about-ext" data-lucide="external-link" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="about-link cursor-interaction" data-open-url="https://t.me/v2crackNG">
+                <span class="icon"><i data-lucide="send" aria-hidden="true"></i></span>
+                <span class="line-copy"><strong>Telegram и Android</strong><span class="label">t.me/v2crackNG</span></span>
+                <i class="about-ext" data-lucide="external-link" aria-hidden="true"></i>
+              </button>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="group-menu" data-group-menu role="menu" aria-label="Действия с профилем" hidden>
+    <button type="button" role="menuitem" data-menu-action="pinProfile" hidden><i data-lucide="pin" aria-hidden="true"></i><span>Закрепить</span></button>
+    <button type="button" role="menuitem" data-menu-action="copyProfile" hidden><i data-lucide="copy" aria-hidden="true"></i><span>Копировать ссылку</span></button>
+    <button type="button" role="menuitem" data-menu-action="qrProfile" hidden><i data-lucide="qr-code" aria-hidden="true"></i><span>QR-код</span></button>
+    <button type="button" role="menuitem" data-menu-action="deleteProfile" hidden><i data-lucide="trash-2" aria-hidden="true"></i><span>Удалить конфиг</span></button>
+    <button type="button" role="menuitem" data-menu-action="pinGroup"><i data-lucide="pin" aria-hidden="true"></i><span>Закрепить</span></button>
+    <button type="button" role="menuitem" data-menu-action="renameGroup"><i data-lucide="pencil" aria-hidden="true"></i>Переименовать</button>
+    <button type="button" role="menuitem" data-menu-action="deleteGroup"><i data-lucide="trash-2" aria-hidden="true"></i>Удалить профиль</button>
+  </div>
+  <dialog class="group-dialog" data-group-dialog aria-labelledby="relay-dialog-title">
+    <form data-group-form>
+      <h2 id="relay-dialog-title">Добавить</h2>
+      <label data-dialog-kind>Что добавить
+        <select id="relay-dialog-kind"><option value="config">Одиночный конфиг</option><option value="subscription">Подписка</option><option value="group">Пустой профиль</option></select>
+      </label>
+      <label data-dialog-name>Название<input id="relay-group-name" maxlength="90"></label>
+      <label data-dialog-input><span class="dialog-label-row"><span data-dialog-input-label>Ссылка или JSON</span><button type="button" class="dialog-inline-btn cursor-interaction" data-dialog-paste>Вставить из буфера</button></span><textarea id="relay-import" maxlength="2097152" spellcheck="false"></textarea></label>
+      <label data-dialog-file>Файл JSON<input id="relay-json-file" type="file" accept=".json,application/json"></label>
+      <label data-dialog-target>Куда переместить<select id="relay-group-target"></select></label>
+      <p class="label" data-dialog-message></p>
+      <div class="dialog-actions"><button type="button" data-dialog-cancel>Отмена</button><button type="submit" data-dialog-submit>Добавить</button></div>
+    </form>
+  </dialog>
+  <dialog class="group-dialog" data-qr-dialog aria-labelledby="relay-qr-title">
+    <h2 id="relay-qr-title" data-qr-title>QR-код</h2>
+    <div class="qr-box" data-qr-box></div>
+    <p class="label" data-qr-note></p>
+    <div class="dialog-actions">
+      <button type="button" data-qr-copy data-primary="true">Скопировать</button>
+      <button type="button" data-qr-close>Закрыть</button>
+    </div>
+  </dialog>
+  <dialog class="group-dialog config-dialog" data-config-dialog aria-labelledby="relay-config-title">
+    <h2 id="relay-config-title">Конфиг Xray</h2>
+    <label style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><input type="checkbox" data-config-reveal> Показать секреты</label>
+    <pre class="log-output config-preview" data-config-output tabindex="0"></pre>
+    <div class="dialog-actions">
+      <span class="label" data-config-note style="margin-right:auto"></span>
+      <button type="button" data-config-copy data-primary="true">Скопировать</button>
+      <button type="button" data-config-close>Закрыть</button>
+    </div>
+  </dialog>
+</section>
+<script>
+(() => {
+  const root = document.getElementById("relay-m3");
+  const one = (selector) => root.querySelector(selector);
+  const all = (selector) => root.querySelectorAll(selector);
+  const bridge = window.chrome?.webview;
+  const state = { view:"home", status:"offline", core:"Xray", mode:"proxy", config:"", error:"", profile:"", group:"", proxyPort:10809, pingMethod:"proxy-get", fingerprint:"firefox",
+    accents:{controls:"default",panels:"default",navigation:"default",background:"default"}, customAccents:[], background:"default",
+    autoConnect:false, autoUpdate:"off", sortByPing:false };
+  const hostInfo = { isAdmin:null, autostart:false, version:"1.0.0-beta.3", os:"" };
+  let profileSearchQuery = "";
+  let autoConnectTried = false;
+  let firstRunBootstrapDone = false;
+  let autoUpdateQueue = [];
+  let autoUpdateActive = false;
+  let qrExportId = "";
+  let ipChecking = false;
+  let updateChecking = false;
+  const accentZones = {controls:"Кнопки",panels:"Панели",navigation:"Навигация",background:"Фон"};
+  let accentZone = "controls";
+  const accentPresets = [["default","Стандартный"],["#5B9CF6","Синий"],["#A48BFA","Фиолетовый"],["#53C4B5","Бирюзовый"],
+    ["#78C878","Зелёный"],["#FF784D","Оранжевый"],["#E96175","Красный"],["#E384B6","Розовый"]];
+  const themes = [
+    {id:"default", name:"Стандарт", colors:{controls:"default",panels:"default",navigation:"default",background:"default"}},
+    {id:"ocean", name:"Океан", colors:{controls:"#53C4B5",panels:"#5B9CF6",navigation:"#78C878",background:"#A48BFA"}},
+    {id:"iris", name:"Ирис", colors:{controls:"#A48BFA",panels:"#E384B6",navigation:"#5B9CF6",background:"#53C4B5"}},
+    {id:"forest", name:"Лес", colors:{controls:"#78C878",panels:"#53C4B5",navigation:"#5B9CF6",background:"#FF784D"}},
+    {id:"sunset", name:"Закат", colors:{controls:"#FF784D",panels:"#E96175",navigation:"#E384B6",background:"#A48BFA"}},
+    {id:"berry", name:"Ягоды", colors:{controls:"#E384B6",panels:"#A48BFA",navigation:"#E96175",background:"#5B9CF6"}}
+  ];
+  const classicWheel = {controls:"#A4CAFF",panels:"#102C45",navigation:"#28374C",background:"#0B0D12"};
+  const languageSelect = document.getElementById("relay-language");
+  let language = "ru";
+  try {
+    const savedLanguage = localStorage.getItem("relay-language");
+    if ([...languageSelect.options].some(option => option.value === savedLanguage)) language = savedLanguage;
+  } catch {}
+  const translations = {
+    "Этот ПК":["This PC","本机"],"Загрузка":["Download","下载"],"Отдача":["Upload","上传"],"Всего за сеанс":["Session total","本次会话总量"],
+    "Кнопки":["Buttons","按钮"],"Панели":["Panels","面板"],"Навигация":["Navigation","导航"],"Фон":["Background","背景"],
+    "Через прокси · GET":["Through proxy · GET","通过代理 · GET"],"Через прокси · HEAD":["Through proxy · HEAD","通过代理 · HEAD"],
+    "Всего":["Total","总计"],"мс":["ms","毫秒"],"Мбит/с":["Mbps","兆比特/秒"],"Б":["B","B"],"КБ":["KB","KB"],"МБ":["MB","MB"],"ГБ":["GB","GB"],
+    "В очереди…":["Queued…","排队中…"],"Тайм-аут":["Timeout","超时"],"Нет ответа":["No response","无响应"],"Недоступно":["Unavailable","不可用"],
+    "Ядро завершилось":["Core exited","核心已退出"],"Ядро не открыло порт":["Core did not open its port","核心未打开端口"],
+    "Локальный прокси недоступен":["Local proxy unreachable","本地代理不可达"],
+    "Звонок требует входа в VK":["VK sign-in required","需要登录 VK"],"Нужен вход в VK":["VK sign-in required","需要登录 VK"],
+    "Ошибка авторизации VK":["VK authorization failed","VK 授权失败"],"Ошибка TURN/DTLS":["TURN/DTLS failed","TURN/DTLS 失败"],
+    "HTTPS: тайм-аут":["HTTPS timeout","HTTPS 超时"],"HTTPS: ошибка TLS":["HTTPS TLS error","HTTPS TLS 错误"],
+    "Проверочный сайт вернул ошибку":["Test site returned an error","测试站点返回错误"],"HTTPS: ошибка через профиль":["HTTPS request failed through profile","通过配置发送 HTTPS 请求失败"],
+    "Формат правила — действие vpn/direct/block, тип domain/ip и адрес. Изменения применятся при следующем подключении.":["Each rule takes a vpn/direct/block action, a domain/ip type, and an address. Changes apply on reconnect.","每条规则包含 vpn/direct/block 操作、domain/ip 类型和地址。重新连接后生效。"],
+    "WDTT и qWDTT проверяются через TURN/DTLS. Если звонок VK требует аккаунт, это будет указано в результате. Вход в VK пока недоступен.":["WDTT and qWDTT use a TURN/DTLS test. If the VK call requires an account, the result will say so. VK sign-in is currently unavailable.","WDTT 和 qWDTT 使用 TURN/DTLS 测试。如果 VK 通话需要账号，结果会提示。目前无法登录 VK。"],
+    "Подключение доступно:":["Connection supported:","支持连接："],"Экспериментальные:":["Experimental:","实验性："],"Пока нет подключения:":["Connection unavailable:","暂不支持连接："],
+    "VLESS, VMess, Trojan, Shadowsocks, WireGuard и Hysteria 2. MASQUE можно добавить в формате JSON Xray.":["VLESS, VMess, Trojan, Shadowsocks, WireGuard and Hysteria 2. Import MASQUE as Xray JSON.","支持 VLESS、VMess、Trojan、Shadowsocks、WireGuard 和 Hysteria 2。可通过 Xray JSON 导入 MASQUE。"],
+    "WDTT и qWDTT. Доступен тест TURN/DTLS. Если VK требует вход в аккаунт, проверка останавливается. Вход в VK и подключение через эти профили пока недоступны.":["WDTT and qWDTT support TURN/DTLS testing. If VK requires sign-in, the test stops. VK sign-in and connection through these profiles are currently unavailable.","WDTT 和 qWDTT 支持 TURN/DTLS 测试。如果 VK 要求登录，测试会停止。目前无法登录 VK 或通过这些配置连接。"],
+    "Язык интерфейса":["Language","界面语言"],
+    "Главная":["Home","主页"],"Профили":["Profiles","配置"],"Настройки":["Settings","设置"],"Логи":["Logs","日志"],
+    "Прокси":["Proxy","代理"],"Системный прокси":["System proxy","系统代理"],"Туннель (TUN)":["Tunnel (TUN)","隧道 (TUN)"],
+    "Отключён":["Disconnected","未连接"],"Подключаем…":["Connecting…","正在连接…"],"Подключён":["Connected","已连接"],
+    "Отключаем…":["Disconnecting…","正在断开…"],"Подключить":["Connect","连接"],"Отменить":["Cancel","取消"],
+    "Отключить":["Disconnect","断开"],"Подожди…":["Please wait…","请稍候…"],
+    "Трафик идёт напрямую":["Traffic goes directly","流量直连"],"Сервер":["Server","服务器"],"Конфигурация":["Configuration","配置"],"Выбрать JSON":["Select JSON","选择 JSON"],
+    "Ядро":["Core","核心"],"Пинг":["Ping","延迟测试"],"Пинг всех":["Ping all","测试全部"],
+    "Проверяем…":["Testing…","正在测试…"],"Прокси GET":["Proxy GET","代理 GET"],"Прокси HEAD":["Proxy HEAD","代理 HEAD"],
+    "Готовые темы":["Themes","主题"],"Цвета интерфейса":["Interface colors","界面颜色"],
+    "Фон приложения":["App background","应用背景"],"Стандартный":["Default","默认"],"Акцент":["Accent","强调色"],
+    "Фото":["Photo","照片"],"Выбрать другой файл":["Choose another file","选择其他文件"],
+    "Прозрачность интерфейса":["Interface transparency","界面透明度"],"Режим подключения":["Connection mode","连接模式"],
+    "Локальный порт прокси":["Local proxy port","本地代理端口"],"Тип пинга":["Ping method","延迟测试方式"],
+    "Отпечаток REALITY":["REALITY fingerprint","REALITY 指纹"],"Маршрутизация":["Routing","路由"],
+    "Режим для остального трафика":["Default traffic action","默认流量操作"],"Доменная стратегия":["Domain strategy","域名策略"],
+    "Локальные сети IPv4 и IPv6 напрямую":["Bypass VPN for local IPv4 and IPv6 networks","本地 IPv4 和 IPv6 网络直连"],
+    "Правила сверху вниз":["Rules in priority order","按优先级排列的规则"],"Страна или территория":["Country or territory","国家或地区"],
+    "Домены напрямую":["Bypass domains","域名直连"],"IP напрямую":["Bypass IPs","IP 直连"],"Из профиля":["From profile","使用配置中的设置"],
+    "Через VPN":["Through VPN","通过 VPN"],"Напрямую":["Direct","直连"],"Блокировать":["Block","阻止"],
+    "Поддержка протоколов":["Protocol support","协议支持"],"Сохранить":["Save","保存"],
+    "Подробные логи":["Detailed logs","详细日志"],"Скопировать":["Copy","复制"],"Очистить":["Clear","清空"],
+    "Добавить в палитру":["Add to palette","添加到调色板"],"Обновить подписку":["Refresh subscription","刷新订阅"],
+    "Добавить":["Add","添加"],"Закрепить":["Pin","置顶"],"Открепить":["Unpin","取消置顶"],
+    "Удалить":["Delete","删除"],"Переименовать":["Rename","重命名"],
+    "Тип":["Type","类型"],"Название":["Name","名称"],"Ссылка":["Link","链接"],
+    "Подписка":["Subscription","订阅"],"Одиночные конфиги":["Standalone profiles","独立配置"],
+    "Открыть V2CrackPC":["Open V2CrackPC","打开 V2CrackPC"],"Выйти":["Exit","退出"],
+    "Отключение…":["Disconnecting…","正在断开…"],
+    "Проверить IP":["Check IP","检查 IP"],"От имени администратора":["Run as admin","以管理员身份运行"],
+    "Перезапустить от администратора":["Restart as administrator","以管理员身份重启"],
+    "Импорт из буфера":["Import from clipboard","从剪贴板导入"],"Вставить из буфера":["Paste","粘贴"],
+    "По пингу":["Sort by ping","按延迟排序"],"Самый быстрый":["Fastest","最快节点"],
+    "Конфиг Xray":["Xray JSON","Xray 配置"],"Показать секреты":["Show secrets","显示密钥"],
+    "Закрыть":["Close","关闭"],"Копировать ссылку":["Copy link","复制链接"],
+    "QR-код":["QR code","二维码"],"Удалить конфиг":["Delete profile","删除配置"],
+    "Запуск и автоподключение":["Startup & auto-connect","启动与自动连接"],
+    "С системой (автозапуск)":["Start with system","开机自启"],
+    "Автоподключение":["Auto-connect","自动连接"],
+    "Автообновление подписок":["Subscription auto-update","订阅自动更新"],
+    "Отключено":["Disabled","关闭"],"При запуске":["On startup","启动时"],
+    "Каждые 6 ч":["Every 6 h","每 6 小时"],"Каждые 24 ч":["Every 24 h","每 24 小时"],
+    "По заголовку подписки":["Use subscription interval","按订阅头间隔"],
+    "О программе":["About","关于"],
+    "Исходный код":["Source code","源代码"],
+    "Telegram и Android":["Telegram & Android","Telegram 与 Android"],
+    "Выбрать сервер":["Select server","选择服务器"],
+    "Проверить обновления":["Check for updates","检查更新"],
+    "Открыть релиз":["Open release","打开发布页"]
+  };
+  const commonLabels = "Язык интерфейса|Главная|Профили|Настройки|Логи|Прокси|Системный прокси|Туннель (TUN)|Отключён|Подключаем…|Подключён|Отключаем…|Подключить|Отменить|Отключить|Подожди…|Сервер|Конфигурация|Ядро|Пинг|Пинг всех|Маршрутизация|Доменная стратегия|Выйти|Открыть V2CrackPC|Отключение…|Добавить|Сохранить|Очистить|Скопировать".split("|");
+  const commonTranslations = {
+    es:"Idioma|Inicio|Perfiles|Ajustes|Registros|Proxy|Proxy del sistema|Túnel (TUN)|Desconectado|Conectando…|Conectado|Desconectando…|Conectar|Cancelar|Desconectar|Espera…|Servidor|Configuración|Núcleo|Ping|Probar todos|Enrutamiento|Estrategia de dominios|Salir|Abrir V2CrackPC|Desconectando…|Añadir|Guardar|Borrar|Copiar",
+    "pt-BR":"Idioma|Início|Perfis|Configurações|Registros|Proxy|Proxy do sistema|Túnel (TUN)|Desconectado|Conectando…|Conectado|Desconectando…|Conectar|Cancelar|Desconectar|Aguarde…|Servidor|Configuração|Núcleo|Ping|Testar todos|Roteamento|Estratégia de domínios|Sair|Abrir V2CrackPC|Desconectando…|Adicionar|Salvar|Limpar|Copiar",
+    hi:"भाषा|होम|प्रोफ़ाइल|सेटिंग्स|लॉग|प्रॉक्सी|सिस्टम प्रॉक्सी|टनल (TUN)|डिस्कनेक्ट|कनेक्ट हो रहा है…|कनेक्टेड|डिस्कनेक्ट हो रहा है…|कनेक्ट करें|रद्द करें|डिस्कनेक्ट करें|प्रतीक्षा करें…|सर्वर|कॉन्फ़िगरेशन|कोर|पिंग|सभी का परीक्षण|रूटिंग|डोमेन रणनीति|बंद करें|V2CrackPC खोलें|डिस्कनेक्ट हो रहा है…|जोड़ें|सहेजें|साफ़ करें|कॉपी करें",
+    ar:"اللغة|الرئيسية|ملفات الاتصال|الإعدادات|السجلات|الوكيل|وكيل النظام|نفق (TUN)|غير متصل|جارٍ الاتصال…|متصل|جارٍ قطع الاتصال…|اتصال|إلغاء|قطع الاتصال|انتظر…|الخادم|التكوين|المحرّك|اختبار التأخير|اختبار الكل|التوجيه|استراتيجية النطاقات|خروج|فتح V2CrackPC|جارٍ قطع الاتصال…|إضافة|حفظ|مسح|نسخ",
+    fr:"Langue|Accueil|Profils|Paramètres|Journaux|Proxy|Proxy système|Tunnel (TUN)|Déconnecté|Connexion…|Connecté|Déconnexion…|Connecter|Annuler|Déconnecter|Patientez…|Serveur|Configuration|Moteur|Ping|Tester tous|Routage|Stratégie de domaine|Quitter|Ouvrir V2CrackPC|Déconnexion…|Ajouter|Enregistrer|Effacer|Copier",
+    de:"Sprache|Startseite|Profile|Einstellungen|Protokolle|Proxy|Systemproxy|Tunnel (TUN)|Getrennt|Verbindung wird hergestellt…|Verbunden|Verbindung wird getrennt…|Verbinden|Abbrechen|Trennen|Bitte warten…|Server|Konfiguration|Kern|Ping|Alle testen|Routing|Domainstrategie|Beenden|V2CrackPC öffnen|Verbindung wird getrennt…|Hinzufügen|Speichern|Leeren|Kopieren",
+    ja:"言語|ホーム|プロファイル|設定|ログ|プロキシ|システムプロキシ|トンネル (TUN)|未接続|接続中…|接続済み|切断中…|接続|キャンセル|切断|お待ちください…|サーバー|構成|コア|Ping|すべてテスト|ルーティング|ドメイン戦略|終了|V2CrackPC を開く|切断中…|追加|保存|消去|コピー"
+  };
+  for (const locale of Object.keys(commonTranslations))
+    commonTranslations[locale] = commonTranslations[locale].split("|");
+  function t(value) {
+    if (language === "ru") return value;
+    return commonTranslations[language]?.[commonLabels.indexOf(value)] ||
+      translations[value]?.[language === "zh-CN" ? 1 : 0] || value;
+  }
+  const staticLabels = [];
+  const walker = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (Object.hasOwn(translations,node.data.trim())) staticLabels.push([node,node.data]);
+  }
+  const staticAttributes = [...document.querySelectorAll("[aria-label],[title]")].flatMap(element =>
+    ["aria-label","title"].map(name => [element,name,element.getAttribute(name)])
+      .filter(([, ,value]) => value && Object.hasOwn(translations,value)));
+  function translateStaticLabels() {
+    document.documentElement.lang = language;
+    for (const [node,original] of staticLabels) node.data = original.replace(original.trim(),t(original.trim()));
+    for (const [element,name,original] of staticAttributes) element.setAttribute(name,t(original));
+  }
+  languageSelect.value = language;
+  translateStaticLabels();
+  languageSelect.addEventListener("change",() => {
+    language = languageSelect.value;
+    try { localStorage.setItem("relay-language",language); } catch {}
+    translateStaticLabels();
+    number = new Intl.NumberFormat(language,{maximumFractionDigits:2});
+    renderRoutingCountries();
+    renderAccents();
+    renderGroups();
+    renderProfiles();
+    render();
+  });
+  const pingNames = {icmp:"ICMP",tcp:"TCP","proxy-get":"Прокси GET","proxy-head":"Прокси HEAD"};
+  const names = { proxy:"Системный прокси", tun:"Туннель (TUN)" };
+  const titles = { offline:"Отключён", pending:"Подключаем…", online:"Подключён", stopping:"Отключаем…" };
+  const actions = { offline:"Подключить", pending:"Отменить", online:"Отключить", stopping:"Подожди…" };
+  const connection = one("[data-connect]");
+  const logOutput = one("[data-log-output]");
+  const logEntries = [];
+  let logFrame = 0;
+  function log(message) {
+    const now = new Date();
+    const previous = logEntries.at(-1);
+    if (previous?.message === message && now - previous.at < 1000) return;
+    logEntries.push({at:now,message});
+    if (logEntries.length > 5000) logEntries.shift();
+    if (state.view === "logs" && !logFrame) logFrame = requestAnimationFrame(() => { logFrame = 0; renderLogs(); });
+  }
+  function renderLogs() {
+    const atBottom = logOutput.scrollHeight - logOutput.clientHeight - logOutput.scrollTop < 24;
+    logOutput.textContent = logEntries.map(({at,message}) => at.toLocaleTimeString("ru-RU") + "  " + message).join("\n");
+    if (atBottom) logOutput.scrollTop = logOutput.scrollHeight;
+  }
+  log("V2Crack Linux started.");
+  const trafficDownload = one("[data-download-rate]");
+  const trafficUpload = one("[data-upload-rate]");
+  const trafficReceived = one("[data-received]");
+  const trafficSent = one("[data-sent]");
+  const trafficTotal = one("[data-traffic-total]");
+  let number = new Intl.NumberFormat(language,{maximumFractionDigits:2});
+  let latestTraffic = null;
+  const dialog = one("[data-group-dialog]");
+  const groupForm = one("[data-group-form]");
+  const dialogKind = one("#relay-dialog-kind");
+  const dialogName = one("#relay-group-name");
+  const dialogTarget = one("#relay-group-target");
+  const dialogFile = one("#relay-json-file");
+  const dialogMessage = one("[data-dialog-message]");
+  const dialogSubmit = one("[data-dialog-submit]");
+  const groupTabs = one("[data-group-tabs]");
+  const groupMenu = one("[data-group-menu]");
+  const importInput = one("#relay-import");
+  const pingGroupButton = one("[data-ping-group]");
+  const pingResults = new Map();
+  let pingingGroup = "";
+  let importing = false;
+  let dialogAction = "";
+  let movingProfile = "";
+  let contextGroup = "";
+  const importMessage = one("[data-import-message]");
+  const profileList = one("[data-profile-list]");
+  const profileCount = one("[data-profile-count]");
+  let imported = [];
+  let groups = [];
+  let reconnect = false;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("relay-preview-preferences"));
+    if (saved?.routing && typeof saved.routing === "object" && !Array.isArray(saved.routing)) {
+      const rMode = ["profile","vpn","direct","block"].includes(saved.routing.mode) ? saved.routing.mode : "profile";
+      const rStrategy = ["profile","AsIs","IPIfNonMatch","IPOnDemand"].includes(saved.routing.strategy) ? saved.routing.strategy : "profile";
+      const rRules = typeof saved.routing.rules === "string" ? saved.routing.rules.slice(0, 16000) : "";
+      state.routing = {mode:rMode,strategy:rStrategy,local:saved.routing.local === true,rules:rRules};
+    }
+    if (saved && Object.hasOwn(names,saved.mode)) state.mode = saved.mode;
+    if (saved && typeof saved.profile === "string") state.profile = saved.profile;
+    if (saved && typeof saved.group === "string") state.group = saved.group;
+    if (saved && Number.isInteger(saved.proxyPort) && saved.proxyPort >= 1 && saved.proxyPort <= 65535) state.proxyPort = saved.proxyPort;
+    if (saved && Array.from(one("#relay-fingerprint").options).some(option => option.value === saved.fingerprint)) state.fingerprint = saved.fingerprint;
+    if (saved && Object.hasOwn(pingNames,saved.pingMethod)) state.pingMethod = saved.pingMethod;
+    if (saved && Array.isArray(saved.customAccents)) {
+      state.customAccents = [...new Set(saved.customAccents.filter((color) => typeof color === "string" && /^#[0-9A-F]{6}$/.test(color)))];
+    }
+    for (const zone of Object.keys(accentZones)) {
+      const color = saved?.accents?.[zone] ?? (zone === "controls" ? saved?.accent : undefined);
+      if (accentPresets.some(([entry]) => entry === color) || state.customAccents.includes(color)) state.accents[zone] = color;
+    }
+    if (saved && ["default","accent","image"].includes(saved.background)) state.background = saved.background;
+    state.debug = saved?.debug === true;
+    state.autoConnect = saved?.autoConnect === true;
+    state.sortByPing = saved?.sortByPing === true;
+    if (saved && ["off","startup","6","24","provider"].includes(saved.autoUpdate)) state.autoUpdate = saved.autoUpdate;
+  } catch {}
+
+  const transparency = one("#relay-panel-transparency");
+  function applyTransparency() {
+    const value = transparency.valueAsNumber;
+    root.setAttribute("data-panel-transparency","");
+    root.style.setProperty("--panel-opacity",(100 - value) + "%");
+    one("[data-transparency-value]").textContent = value + "%";
+  }
+  try { transparency.value = localStorage.getItem("relay-panel-transparency") ?? "0"; } catch {}
+  applyTransparency();
+  transparency.addEventListener("input",applyTransparency);
+  transparency.addEventListener("change",() => {
+    try { localStorage.setItem("relay-panel-transparency",transparency.value); } catch {}
+  });
+
+  const debugLogs = one("[data-debug-logs]");
+  debugLogs.checked = state.debug === true;
+  debugLogs.addEventListener("change",() => {
+    state.debug = debugLogs.checked;
+    save();
+    log(state.debug ? "Detailed logging enabled." : "Detailed logging disabled.");
+  });
+  one("[data-copy-logs]").addEventListener("click",async () => {
+    const notice = one("[data-log-notice]");
+    renderLogs();
+    const header = "=== V2Crack Linux " + (hostInfo.version || "1.0.0-beta.4") +
+      " | " + (hostInfo.os || "Linux") +
+      " | " + state.core + " (" + state.mode + ")" +
+      " | admin=" + (hostInfo.isAdmin === true ? "yes" : hostInfo.isAdmin === false ? "no" : "unknown") + " ===\n";
+    const payload = header + logOutput.textContent;
+    try {
+      await navigator.clipboard.writeText(payload);
+      notice.textContent = "Скопировано";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(logOutput);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      notice.textContent = "Выделено · Ctrl+C";
+    }
+  });
+
+  one("[data-clear-logs]").addEventListener("click", () => {
+    logEntries.length = 0;
+    renderLogs();
+    one("[data-log-notice]").textContent = "Журнал очищен";
+  });
+
+  const portInput = one("#relay-proxy-port");
+  const pingMethod = one("#relay-ping-method");
+  pingMethod.value = state.pingMethod;
+  pingMethod.addEventListener("change", () => {
+    state.pingMethod = pingMethod.value;
+    save();
+    imported.forEach(updatePing);
+    render();
+  });
+  const fingerprint = one("#relay-fingerprint");
+  fingerprint.value = state.fingerprint;
+  fingerprint.addEventListener("change", () => {
+    state.fingerprint = fingerprint.value;
+    save();
+    imported.forEach(updatePing);
+    render();
+  });
+  portInput.value = state.proxyPort;
+  one("[data-proxy-port-form]").addEventListener("submit", (event) => {
+    event.preventDefault();
+    state.proxyPort = portInput.valueAsNumber;
+    save();
+    one("[data-port-message]").textContent = "Применится при следующем подключении.";
+  });
+
+  const autostartInput = one("#relay-autostart");
+  const autoconnectInput = one("#relay-autoconnect");
+  const autoUpdateSelect = one("#relay-auto-update");
+  autoconnectInput.checked = state.autoConnect === true;
+  autoUpdateSelect.value = state.autoUpdate;
+  autostartInput.addEventListener("change", () => {
+    if (!bridge) { autostartInput.checked = false; return; }
+    send("setAutostart", autostartInput.checked ? "1" : "0");
+  });
+  autoconnectInput.addEventListener("change", () => {
+    state.autoConnect = autoconnectInput.checked;
+    save();
+  });
+  autoUpdateSelect.addEventListener("change", () => {
+    state.autoUpdate = autoUpdateSelect.value;
+    save();
+    scheduleAutoUpdates(false);
+  });
+
+  const routingMode = one("#relay-routing-mode");
+  const routingStrategy = one("#relay-routing-strategy");
+  const routingLocal = one("#relay-routing-local");
+  const routingRules = one("#relay-routing-rules");
+  const routingError = one("[data-routing-error]");
+  routingMode.value = state.routing?.mode ?? "profile";
+  routingStrategy.value = state.routing?.strategy ?? "profile";
+  routingLocal.checked = state.routing?.local === true;
+  routingRules.value = state.routing?.rules ?? "";
+  function isValidRoutingIp(val) {
+    if (/^(?:geoip:!?[a-z0-9][a-z0-9_-]*|ext:geoip-countries\.dat:[a-z]{2})$/i.test(val)) return true;
+    const parts = val.split("/");
+    if (parts.length > 2 || !parts[0]) return false;
+    const addr = parts[0];
+    let maxPrefix = 0;
+    if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(addr)) {
+      if (addr.split(".").some(n => Number(n) > 255)) return false;
+      maxPrefix = 32;
+    } else if (addr.includes(":") && /^[0-9a-f:.]+$/i.test(addr)) {
+      maxPrefix = 128;
+    } else return false;
+    if (parts.length === 1) return true;
+    return /^\d+$/.test(parts[1]) && Number(parts[1]) >= 0 && Number(parts[1]) <= maxPrefix;
+  }
+  function isValidRoutingDomain(val) {
+    if (!val || /[\s]/.test(val) || val.includes("://")) return false;
+    const colon = val.indexOf(":");
+    if (colon < 0) return true;
+    const prefix = val.slice(0, colon);
+    const target = val.slice(colon + 1);
+    return Boolean(target) && ["domain","full","keyword","regexp","geosite","ext"].includes(prefix);
+  }
+  function validateRoutingInput() {
+    const lines = routingRules.value.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const trimmed = lines[i].trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const match = trimmed.match(/^(\S+)\s+(\S+)\s+(.+)$/);
+      if (!match || !["vpn","direct","block"].includes(match[1]) || !["domain","ip"].includes(match[2]) ||
+          (match[2] === "ip" && !isValidRoutingIp(match[3].trim())) ||
+          (match[2] === "domain" && !isValidRoutingDomain(match[3].trim()))) {
+        routingError.textContent = "Ошибка в строке " + (i + 1) + ": ожидается действие (vpn/direct/block), тип (domain/ip) и корректный адрес.";
+        return;
+      }
+    }
+    routingError.textContent = "";
+  }
+  validateRoutingInput();
+  const routingCountry = one("#relay-routing-country");
+  const countryCodes = (routingCountry.dataset.codes || "CN IR RU").split(" ");
+  function renderRoutingCountries() {
+    const selected = routingCountry.value || "RU";
+    const labels = new Intl.DisplayNames([language],{type:"region",fallback:"none"});
+    const countries = countryCodes.map(code => [code,labels.of(code) || code]);
+    countries.sort((a,b) => a[1].localeCompare(b[1],language));
+    routingCountry.replaceChildren(...countries.map(([code,name]) => new Option(name,code)));
+    routingCountry.value = selected;
+  }
+  renderRoutingCountries();
+  for (const button of all("[data-routing-preset]")) {
+    button.addEventListener("click",() => {
+      const code = routingCountry.value.toLowerCase();
+      if (!code) return;
+      const suffix = code === "gb" ? "uk" : code;
+      const preset = button.dataset.routingPreset === "domains"
+        ? code === "ru" ? ["direct domain ru","direct domain xn--p1ai","direct domain geosite:category-ru"]
+          : ["direct domain " + suffix]
+        : ["direct ip " + (["cn","ir","ru"].includes(code) ? "geoip:" : "ext:geoip-countries.dat:") + code];
+      const existing = new Set(routingRules.value.split("\n").map(line => line.trim()));
+      const updated = [routingRules.value.trimEnd(),...preset.filter(line => !existing.has(line))].filter(Boolean).join("\n");
+      if (updated.length > routingRules.maxLength) return;
+      routingRules.value = updated;
+      routingRules.dispatchEvent(new Event("input"));
+    });
+  }
+  for (const control of [routingMode,routingStrategy,routingLocal,routingRules]) {
+    control.addEventListener("input",() => {
+      state.routing = {mode:routingMode.value || "profile",strategy:routingStrategy.value || "profile",
+        local:routingLocal.checked,rules:routingRules.value};
+      validateRoutingInput();
+      save();
+    });
+  }
+
+  function send(action, input, profile = state.profile, group = state.group, name) {
+    const trayLabels = action === "trayState"
+      ? ["Открыть V2CrackPC","Выйти","Подключить","Отключить","Отключение…"].map(t) : undefined;
+    bridge?.postMessage({action,core:state.core,mode:state.mode,profile,group,name,input,proxyPort:state.proxyPort,pingMethod:state.pingMethod,fingerprint:state.fingerprint,debug:state.debug === true,routing:state.routing,trayLabels});
+  }
+
+  function save() {
+    const {core,mode,profile,group,proxyPort,pingMethod,fingerprint,accents,customAccents,background,debug,routing,autoConnect,autoUpdate,sortByPing} = state;
+    try { localStorage.setItem("relay-preview-preferences", JSON.stringify({core,mode,profile,group,proxyPort,pingMethod,fingerprint,accents,customAccents,background,debug,routing,autoConnect,autoUpdate,sortByPing})); }
+    catch {}
+  }
+
+  const accentPalette = one("[data-accent-palette]");
+  const accentZoneButtons = one("[data-accent-zones]");
+  const accentMessage = one("[data-accent-message]");
+  const themePalette = one("[data-theme-palette]");
+  function accentInk(hex) {
+    const weights = [.2126,.7152,.0722];
+    const luminance = weights.reduce((sum,weight,index) => {
+      const channel = parseInt(hex.slice(1+index*2,3+index*2),16)/255;
+      return sum+weight*(channel <= .04045 ? channel/12.92 : ((channel+.055)/1.055)**2.4);
+    },0);
+    return luminance > .179 ? "#000" : "#FFF";
+  }
+  function renderAccents() {
+    const {controls,panels,navigation,background} = state.accents;
+    root.toggleAttribute("data-custom-controls",controls !== "default");
+    root.toggleAttribute("data-custom-panels",panels !== "default");
+    const mix = (hex,amount,surface) => "color-mix(in srgb," + hex + " " + amount + "%,var(" + surface + "))";
+    const overrides = {
+      "--primary":[controls,controls], "--on-primary":[controls,controls === "default" ? "" : accentInk(controls)],
+      "--primary-container":[panels,mix(panels,26,"--surface")], "--on-primary-container":[panels,"var(--ink)"],
+      "--tile-surface":[panels,mix(panels,32,"--low")],
+      "--secondary":[panels,mix(panels,18,"--low")], "--on-secondary":[panels,"var(--ink)"],
+      "--nav-selected":[navigation,mix(navigation,22,"--low")], "--nav-indicator":[navigation,mix(navigation,38,"--low")],
+      "--nav-ink":[navigation,"var(--ink)"], "--wallpaper-accent":[background,background]
+    };
+    for (const [key,[color,value]] of Object.entries(overrides)) {
+      if (color === "default") root.style.removeProperty(key);
+      else root.style.setProperty(key,value);
+    }
+    const color = state.accents[accentZone];
+    accentZoneButtons.replaceChildren(...Object.entries(accentZones).map(([zone,label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "cursor-interaction";
+      button.dataset.accentZone = zone;
+      button.setAttribute("aria-pressed",String(zone === accentZone));
+      const dot = document.createElement("i");
+      dot.setAttribute("aria-hidden","true");
+      dot.style.setProperty("--zone-color",state.accents[zone] === "default" ? "transparent" : state.accents[zone]);
+      button.append(dot,t(label));
+      return button;
+    }));
+    one("[data-accent-hint]").textContent = {
+      panels:"Подложки карточек и строк настроек.",
+      background:"Применяется, когда фон приложения стоит на «Акцент»."
+    }[accentZone] || "";
+    renderThemes();
+    one("[data-accent-current]").textContent = color === "default" ? "Стандартный" : color;
+    accentPalette.replaceChildren(...accentPresets.concat(state.customAccents.map((hex) => [hex,hex])).map(([hex,label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "cursor-interaction";
+      button.dataset.accent = hex;
+      button.setAttribute("aria-label",label);
+      button.title = hex === "default" || hex === label ? label : label + " · " + hex;
+      button.setAttribute("aria-pressed",String(hex === color));
+      button.style.setProperty("--swatch",hex === "default" ? "#a4caff" : hex);
+      button.style.setProperty("--swatch-ink",hex === "default" ? "#07345b" : accentInk(hex));
+      button.textContent = hex === color ? "✓" : "";
+      return button;
+    }));
+  }
+  function renderThemes() {
+    themePalette.replaceChildren(...themes.map(({id,name,colors}) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "cursor-interaction";
+      button.dataset.theme = id;
+      button.setAttribute("aria-label",name);
+      button.title = name;
+      const atTheme = ["controls","panels","navigation","background"].every((zone) => state.accents[zone] === colors[zone]);
+      button.setAttribute("aria-pressed",String(atTheme));
+      const wheel = document.createElement("span");
+      wheel.className = "theme-wheel";
+      wheel.setAttribute("aria-hidden","true");
+      for (const [zone,color] of Object.entries(colors))
+        wheel.style.setProperty("--t-" + zone,color === "default" ? classicWheel[zone] : color);
+      button.append(wheel);
+      return button;
+    }));
+  }
+  themePalette.addEventListener("click",(event) => {
+    const button = event.target.closest("[data-theme]");
+    if (!button) return;
+    const theme = themes.find((entry) => entry.id === button.dataset.theme);
+    state.accents = {...theme.colors};
+    save();
+    accentMessage.textContent = "";
+    renderAccents();
+    themePalette.querySelector('[aria-pressed="true"]').focus();
+  });
+  accentZoneButtons.addEventListener("click",(event) => {
+    const button = event.target.closest("[data-accent-zone]");
+    if (!button) return;
+    accentZone = button.dataset.accentZone;
+    accentMessage.textContent = "";
+    renderAccents();
+    accentZoneButtons.querySelector('[aria-pressed="true"]').focus();
+  });
+  accentPalette.addEventListener("click",(event) => {
+    const button = event.target.closest("[data-accent]");
+    if (!button) return;
+    state.accents[accentZone] = button.dataset.accent;
+    save();
+    renderAccents();
+    accentPalette.querySelector('[aria-pressed="true"]').focus();
+    accentMessage.textContent = "";
+  });
+  one("[data-accent-form]").addEventListener("submit",(event) => {
+    event.preventDefault();
+    const input = one("#relay-accent-hex");
+    let hex = input.value.trim().replace(/^#/,"").toUpperCase();
+    if (/^[0-9A-F]{3}$/.test(hex)) hex = [...hex].map((character) => character.repeat(2)).join("");
+    if (!/^[0-9A-F]{6}$/.test(hex)) {
+      accentMessage.textContent = "Введи HEX, например #FF784D или #F84.";
+      input.focus();
+      return;
+    }
+    hex = "#" + hex;
+    if (!state.customAccents.includes(hex) && !accentPresets.some(([color]) => color === hex))
+      state.customAccents.push(hex);
+    state.accents[accentZone] = hex;
+    save();
+    renderAccents();
+    accentMessage.textContent = t(accentZones[accentZone]) + " · " + hex;
+    input.value = "";
+  });
+  renderAccents();
+
+  const backgroundInput = one("#relay-background-file");
+  const backgroundNote = one("[data-background-note]");
+  const pickBackground = one("[data-pick-background]");
+  let backgroundUrl = "";
+  let backgroundName = "";
+  let backgroundBusy = false;
+
+  function renderBackground() {
+    root.dataset.background = state.background === "image" && !backgroundUrl ? "default" : state.background;
+    if (backgroundUrl) root.style.setProperty("--wallpaper", 'url("' + backgroundUrl + '")');
+    else root.style.removeProperty("--wallpaper");
+    all("[data-background-mode]").forEach((button) => {
+      button.setAttribute("aria-pressed",String(button.dataset.backgroundMode === state.background));
+      button.disabled = backgroundBusy;
+    });
+    pickBackground.hidden = state.background !== "image" || !backgroundUrl;
+    pickBackground.disabled = backgroundBusy;
+  }
+
+  function wallpaperFile(file) {
+    return new Promise((resolve,reject) => {
+      const open = indexedDB.open("v2crackpc-appearance",1);
+      open.onupgradeneeded = () => open.result.createObjectStore("images");
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const transaction = db.transaction("images",file ? "readwrite" : "readonly");
+        const store = transaction.objectStore("images");
+        const request = file ? store.put(file,"wallpaper") : store.get("wallpaper");
+        transaction.oncomplete = () => { db.close(); resolve(request.result); };
+        transaction.onabort = () => { db.close(); reject(transaction.error); };
+      };
+    });
+  }
+
+  function activateWallpaper(url,name) {
+    if (backgroundUrl) URL.revokeObjectURL(backgroundUrl);
+    backgroundUrl = url;
+    backgroundName = name;
+  }
+
+  async function staticWallpaper(file) {
+    const bitmap = await createImageBitmap(file);
+    try {
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1,4096/Math.max(bitmap.width,bitmap.height));
+      canvas.width = Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+      canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+      const image = await new Promise((resolve,reject) => {
+        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error()),"image/webp",.92);
+      });
+      return {image,name:(file.name || "Пользовательский фон").replace(/\.gif$/i,".webp")};
+    } finally { bitmap.close(); }
+  }
+
+  all("[data-background-mode]").forEach((button) => button.addEventListener("click",() => {
+    const mode = button.dataset.backgroundMode;
+    if (mode === "image" && !backgroundUrl) { backgroundInput.click(); return; }
+    state.background = mode;
+    backgroundNote.textContent = mode === "image" ? backgroundName : "";
+    save();
+    renderBackground();
+  }));
+  pickBackground.addEventListener("click",() => backgroundInput.click());
+  backgroundInput.addEventListener("change",async () => {
+    const file = backgroundInput.files[0];
+    backgroundInput.value = "";
+    if (!file) return;
+    if (!/\.(?:png|jpe?g|webp|bmp)$/i.test(file.name) || file.size > 20*1024*1024) {
+      backgroundNote.textContent = "Выбери PNG, JPG, WebP или BMP размером до 20 МБ.";
+      return;
+    }
+    backgroundBusy = true;
+    renderBackground();
+    try {
+      const photo = await staticWallpaper(file);
+      await wallpaperFile(photo);
+      activateWallpaper(URL.createObjectURL(photo.image),photo.name);
+      state.background = "image";
+      backgroundNote.textContent = file.name;
+      save();
+    } catch {
+      backgroundNote.textContent = "Не удалось открыть или сохранить изображение.";
+    } finally {
+      backgroundBusy = false;
+      renderBackground();
+    }
+  });
+  renderBackground();
+  wallpaperFile().then(async (file) => {
+    if (!file || backgroundUrl || backgroundBusy) return;
+    const photo = file instanceof Blob ? await staticWallpaper(file) : file;
+    if (!(photo.image instanceof Blob) || backgroundUrl || backgroundBusy) return;
+    if (file instanceof Blob) await wallpaperFile(photo);
+    if (backgroundUrl || backgroundBusy) return;
+    activateWallpaper(URL.createObjectURL(photo.image),photo.name);
+    if (state.background === "image") backgroundNote.textContent = backgroundName;
+    renderBackground();
+  }).catch(() => {
+    if (state.background === "image") backgroundNote.textContent = "Сохранённое изображение недоступно.";
+  });
+
+  function formatBytes(bytes) {
+    const sizes = [[1e9,"ГБ"],[1e6,"МБ"],[1e3,"КБ"],[1,"Б"]];
+    const [scale, label] = sizes.find(([size]) => bytes >= size) || sizes[3];
+    return number.format(bytes/scale) + " " + t(label);
+  }
+
+  function renderTraffic() {
+    const sample = latestTraffic;
+    const rate = (bytes) => number.format((state.status === "online" ? bytes : 0)*8/1e6) + " " + t("Мбит/с");
+    trafficDownload.textContent = sample ? rate(sample.DownloadRate) : "—";
+    trafficUpload.textContent = sample ? rate(sample.UploadRate) : "—";
+    trafficReceived.textContent = sample ? formatBytes(sample.Received) : "—";
+    trafficSent.textContent = sample ? formatBytes(sample.Sent) : "—";
+    trafficTotal.textContent = sample ? formatBytes(sample.Received + sample.Sent) : "—";
+  }
+
+  function formatSubscriptionInfo(group) {
+    if (!group || group.Kind !== "subscription") return "";
+    const parts = [];
+    const used = (group.Upload || 0) + (group.Download || 0);
+    if (group.Total > 0) parts.push(formatBytes(used) + " / " + formatBytes(group.Total));
+    else if (group.Upload != null || group.Download != null) parts.push(formatBytes(used));
+    if (group.Expire > 0) {
+      const date = new Date(group.Expire * 1000);
+      if (!Number.isNaN(date.getTime()))
+        parts.push((language === "ru" ? "до " : "") + date.toLocaleDateString(language));
+    }
+    return parts.join(" · ");
+  }
+
+  function pingLatencyFor(entry) {
+    const result = pingResults.get(pingKey(entry.Id));
+    return result?.Status === "ok" && result.Milliseconds > 0 ? result.Milliseconds : Infinity;
+  }
+
+  function scheduleAutoUpdates(isStartup) {
+    if (!bridge || state.autoUpdate === "off") return;
+    const now = Date.now();
+    const due = groups.filter((group) => {
+      if (group.Kind !== "subscription") return false;
+      const last = group.LastUpdatedUtc ? Date.parse(group.LastUpdatedUtc) : 0;
+      const elapsedHours = last ? (now - last) / 3600000 : Infinity;
+      if (state.autoUpdate === "startup") return isStartup && elapsedHours >= 0.05;
+      if (state.autoUpdate === "provider") return elapsedHours >= (group.UpdateIntervalHours || 24);
+      const hours = Number(state.autoUpdate);
+      return hours > 0 && elapsedHours >= hours;
+    }).map((group) => group.Id);
+    for (const id of due) if (!autoUpdateQueue.includes(id)) autoUpdateQueue.push(id);
+    drainAutoUpdateQueue();
+  }
+
+  function drainAutoUpdateQueue() {
+    if (importing || !autoUpdateQueue.length || !bridge) return;
+    const nextGroup = autoUpdateQueue.shift();
+    if (!groups.some((group) => group.Id === nextGroup && group.Kind === "subscription")) {
+      drainAutoUpdateQueue();
+      return;
+    }
+    importing = true;
+    autoUpdateActive = true;
+    send("refreshGroup", null, state.profile, nextGroup);
+    render();
+  }
+
+  setInterval(() => scheduleAutoUpdates(false), 15 * 60 * 1000);
+
+  let lastTrayStatus;
+  function render() {
+    const trayStatus = state.status + ":" + language;
+    if (lastTrayStatus !== trayStatus) {
+      lastTrayStatus = trayStatus;
+      send("trayState",state.status);
+    }
+    root.dataset.status = state.status;
+    one("[data-title]").textContent = t(titles[state.status]);
+    one("[data-subtitle]").textContent = state.error || (state.status === "offline"
+      ? t("Трафик идёт напрямую") : state.core + " · " + t(names[state.mode]));
+    connection.querySelector("span").textContent = t(actions[state.status]);
+    connection.disabled = state.status === "stopping";
+    const needsAdmin = state.mode === "tun" && hostInfo.isAdmin === false;
+    one("[data-relaunch-admin]").hidden = !needsAdmin;
+    one("[data-relaunch-admin-settings]").hidden = !needsAdmin;
+    one("[data-tun-admin-hint]").hidden = !needsAdmin;
+    one("[data-check-ip]").disabled = !bridge || ipChecking;
+    one("[data-check-update]").disabled = !bridge || updateChecking;
+    one("[data-app-version]").textContent = hostInfo.version || "1.0.0-beta.3";
+    autostartInput.checked = hostInfo.autostart === true;
+    autostartInput.disabled = !bridge;
+    renderTraffic();
+    const active = imported.find((entry) => entry.Id === state.profile);
+    one("[data-route-label]").textContent = active?.displayName || t("Сервер");
+    all("[data-config-name]").forEach((label) => { label.textContent = active?.displayName || state.config || t("Выбрать сервер"); });
+    all("[data-action]").forEach((button) => { button.disabled = state.status !== "offline"; });
+    all("[data-imported-profile]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.importedProfile === state.profile));
+      button.disabled = state.status === "stopping";
+    });
+    const group = currentGroup();
+    const groupEntries = visibleProfiles();
+    pingGroupButton.disabled = Boolean(pingingGroup) || !bridge || !groupEntries.some(canPing);
+    pingGroupButton.textContent = t(pingingGroup === state.group && pingingGroup ? "Проверяем…" : "Пинг всех");
+    pingGroupButton.title = t("Пинг") + ": " + t(pingNames[state.pingMethod]);
+    one("[data-sort-ping]").setAttribute("aria-pressed", String(state.sortByPing));
+    const hasOkPing = groupEntries.some((entry) => pingLatencyFor(entry) < Infinity);
+    one("[data-select-fastest]").disabled = !hasOkPing || state.status === "stopping";
+    one("[data-paste-import]").disabled = !bridge || importing;
+    one("[data-group-title]").textContent = group ? groupName(group) : "";
+    const domainLabel = one("[data-group-domain]");
+    const domain = group?.Kind === "subscription" && group.Locked ? "" : group?.Domain || "";
+    domainLabel.textContent = domain;
+    domainLabel.hidden = !domain;
+    const subInfoLabel = one("[data-group-sub-info]");
+    const subInfo = formatSubscriptionInfo(group);
+    subInfoLabel.textContent = subInfo;
+    subInfoLabel.hidden = !subInfo;
+    const refresh = one('[data-group-action="refreshGroup"]');
+    refresh.hidden = group?.Kind !== "subscription";
+    refresh.disabled = !bridge || importing;
+    all("[data-panel]").forEach((panel) => { panel.hidden = panel.dataset.panel !== state.view; });
+    all("nav [data-view]").forEach((button) => {
+      if (button.dataset.view === state.view) button.setAttribute("aria-current","page");
+      else button.removeAttribute("aria-current");
+    });
+    for (const key of ["core","mode"]) {
+      all("[data-" + key + "]").forEach((button) => {
+        button.setAttribute("aria-pressed", state[key] === button.dataset[key]);
+        button.disabled = state.status === "stopping";
+      });
+    }
+  }
+
+  function currentGroup() {
+    return groups.find((group) => group.Id === state.group);
+  }
+
+  function visibleProfiles() {
+    const query = profileSearchQuery.trim().toLowerCase();
+    return imported.filter((entry) => {
+      if (entry.Group !== state.group) return false;
+      if (!query) return true;
+      const hay = ((entry.displayName || entry.Name || "") + " " + (entry.Name || "") + " " +
+        (entry.Protocol || "") + " " + (entry.Security || "") + " " + (entry.Transport || "")).toLowerCase();
+      return hay.includes(query);
+    }).sort((a,b) =>
+      Number(Boolean(b.Pinned))-Number(Boolean(a.Pinned)) ||
+      (state.sortByPing ? pingLatencyFor(a) - pingLatencyFor(b) : 0) ||
+      (a.SubscriptionOrder ?? Infinity)-(b.SubscriptionOrder ?? Infinity));
+  }
+
+  function renderGroups() {
+    const scroll = groupTabs.scrollLeft;
+    const priority = (group) => group.Locked ? (group.Kind === "subscription" ? 3 : 2) : Number(group.Pinned);
+    const ordered = groups.slice().sort((a,b) => priority(b)-priority(a));
+    groupTabs.replaceChildren(...ordered.map((group) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.selectGroup = group.Id;
+      button.setAttribute("aria-pressed",String(group.Id === state.group));
+      if (!group.Locked) button.setAttribute("aria-haspopup","menu");
+      const title = document.createElement("span");
+      title.textContent = groupName(group);
+      button.title = groupName(group);
+      if (group.Pinned) {
+        const pin = document.createElement("i");
+        pin.setAttribute("data-lucide","pin");
+        pin.setAttribute("aria-hidden","true");
+        button.append(pin);
+      }
+      button.append(title);
+      return button;
+    }));
+    groupTabs.scrollLeft = scroll;
+    globalThis.lucide?.createIcons();
+  }
+
+  function groupName(group) {
+    return group.Id === "local" ? t("Одиночные конфиги") : group.Name;
+  }
+
+  function renderProfiles() {
+    const regionNames = new Intl.DisplayNames([language],{type:"region",fallback:"none"});
+    const names = imported.map(({Name}) => {
+      const country = Name.trim().match(/^(?:[\u{1F1E6}-\u{1F1FF}]{2}\s*)?([A-Z]{2})(?:\s+\1)?$/u);
+      return country ? regionNames.of(country[1]) || Name : Name;
+    });
+    const totals = new Map();
+    const sequence = new Map();
+    imported.forEach((entry,index) => {
+      const key = entry.Group + "\0" + names[index];
+      totals.set(key,(totals.get(key) || 0) + 1);
+    });
+    imported.forEach((entry,index) => {
+      const name = names[index];
+      const key = entry.Group + "\0" + name;
+      const n = (sequence.get(key) || 0) + 1;
+      sequence.set(key,n);
+      entry.displayName = totals.get(key) > 1 ? name + " · " + n : name;
+    });
+    const visible = visibleProfiles();
+    profileCount.textContent = t("Всего") + ": " + number.format(visible.length);
+    profileList.replaceChildren(...visible.map((entry) => {
+      const card = document.createElement("article");
+      card.className = "profile-card";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "profile-item cursor-interaction";
+      button.dataset.importedProfile = entry.Id;
+      const title = document.createElement("span");
+      title.className = "profile-card-title";
+      const name = document.createElement("strong");
+      name.textContent = entry.displayName;
+      if (entry.Pinned) {
+        const pin = document.createElement("span");
+        pin.title = "Закреплён";
+        pin.innerHTML = '<i data-lucide="pin" aria-hidden="true"></i>';
+        pin.style.display = "inline-flex";
+        pin.style.marginRight = "4px";
+        pin.style.width = "13px";
+        name.prepend(pin);
+      }
+      const check = document.createElement("span");
+      check.className = "profile-check";
+      check.textContent = "✓";
+      check.setAttribute("aria-hidden","true");
+      title.append(name,check);
+      const meta = document.createElement("span");
+      meta.className = "profile-meta";
+      const protocol = entry.Protocol === "ss" ? "Shadowsocks" : entry.Protocol.toUpperCase();
+      const security = entry.Security === "none" ? "Без TLS" : entry.Security.toUpperCase();
+      for (const [label,value] of [["Протокол",protocol],["Защита",security],["Транспорт",entry.Transport.toUpperCase()]]) {
+        if (!value) continue;
+        const chip = document.createElement("span");
+        chip.title = label;
+        chip.textContent = value;
+        meta.append(chip);
+      }
+      button.append(title,meta);
+      const row = document.createElement("div");
+      row.className = "profile-ping-row";
+      const output = document.createElement("output");
+      output.dataset.pingOutput = entry.Id;
+      output.setAttribute("aria-live","off");
+      const ping = document.createElement("button");
+      ping.type = "button";
+      ping.dataset.pingProfile = entry.Id;
+      ping.className = "cursor-interaction";
+      ping.textContent = t("Пинг");
+      ping.setAttribute("aria-label","Пинг: " + entry.displayName);
+      const move = document.createElement("button");
+      move.type = "button";
+      move.dataset.moveProfile = entry.Id;
+      move.className = "move-server cursor-interaction";
+      move.title = "Переместить конфиг";
+      move.setAttribute("aria-label","Переместить " + entry.displayName);
+      move.innerHTML = '<i data-lucide="folder-input" aria-hidden="true"></i>';
+      move.disabled = groups.length < 2;
+      row.append(output,ping,move);
+      if (entry.CanDelete) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.dataset.deleteProfile = entry.Id;
+        remove.className = "move-server cursor-interaction";
+        remove.title = t("Удалить конфиг");
+        remove.setAttribute("aria-label",t("Удалить") + " " + entry.displayName);
+        remove.innerHTML = '<i data-lucide="trash-2" aria-hidden="true"></i>';
+        row.append(remove);
+      }
+      card.append(button,row);
+      return card;
+    }));
+    if (!visible.length) {
+      const empty = document.createElement("p");
+      empty.className = "label";
+      empty.textContent = profileSearchQuery.trim() ? "Ничего не найдено по запросу." : "В этом профиле пока нет конфигов.";
+      profileList.append(empty);
+    }
+    visible.forEach(updatePing);
+    globalThis.lucide?.createIcons();
+  }
+
+  function updatePing(entry) {
+    const result = pingResults.get(pingKey(entry.Id));
+    const labels = {
+      waiting:"В очереди…",timeout:"Тайм-аут",failed:"Нет ответа",unavailable:"Недоступно",
+      coreExited:"Ядро завершилось",coreTimeout:"Ядро не открыло порт",localProxyError:"Локальный прокси недоступен",
+      relayLoginRequired:"Звонок требует входа в VK",relayAuthError:"Ошибка авторизации VK",relayHandshakeError:"Ошибка TURN/DTLS",
+      httpsTimeout:"HTTPS: тайм-аут",httpsTlsError:"HTTPS: ошибка TLS",httpError:"Проверочный сайт вернул ошибку",
+      httpsError:"HTTPS: ошибка через профиль"
+    };
+    const output = one('[data-ping-output="' + entry.Id + '"]');
+    const button = one('[data-ping-profile="' + entry.Id + '"]');
+    if (!output || !button) return;
+    const relay = ["wdtt","qwdtt"].includes(entry.Protocol);
+    const methodText = relay ? "TURN/DTLS" : t(pingNames[state.pingMethod]);
+    const unit = t("мс");
+    const text = methodText + " · " + (result?.Status === "ok" ? number.format(result.Milliseconds) + " " + unit
+      : labels[result?.Status] ? t(labels[result.Status]) : canPing(entry) ? "— " + unit : t("Недоступно"));
+    output.setAttribute("aria-label",methodText + ": " + entry.displayName);
+    output.title = text;
+    output.textContent = result?.Status === "relayLoginRequired" ? t("Нужен вход в VK") : text;
+    button.disabled = !canPing(entry) || result?.Status === "waiting";
+  }
+
+  function pingKey(id, method = state.pingMethod, core = state.core, fingerprint = state.fingerprint) {
+    return method + (method.startsWith("proxy-") ? ":" + core + ":" + fingerprint : "") + ":" + id;
+  }
+
+  function canPing(entry) {
+    if (entry.Protocol === "amneziawg") return state.pingMethod === "icmp" && entry.CanPing;
+    if (["wdtt","qwdtt"].includes(entry.Protocol)) return true;
+    if ((["hysteria","hysteria2","tuic","wireguard","masque"].includes(entry.Protocol) || entry.Transport === "kcp") && state.pingMethod === "tcp") return false;
+    return state.pingMethod.startsWith("proxy-") ? entry.CanProxyPing : entry.CanPing;
+  }
+
+  function connect() {
+    if (!bridge) {
+      state.error = "Открой V2CrackPC.exe, чтобы запустить ядро.";
+      render();
+      return;
+    }
+    log("Connecting: " + state.core + " · " + (state.mode === "tun" ? "Tunnel (TUN)" : "System proxy") + ".");
+    state.error = "";
+    latestTraffic = null;
+    state.status = "pending";
+    render();
+    send("connect");
+  }
+
+  bridge?.addEventListener("message", ({data}) => {
+    if (data.type === "trayToggle") { connection.click(); return; }
+    if (data.type === "log") { log(data.message); return; }
+    if (data.type === "traffic") {
+      latestTraffic = data.sample;
+      renderTraffic();
+      return;
+    }
+    if (data.type === "hostInfo") {
+      hostInfo.isAdmin = data.isAdmin === true;
+      hostInfo.autostart = data.autostart === true;
+      if (data.version) hostInfo.version = data.version;
+      if (data.os) hostInfo.os = data.os;
+      render();
+      return;
+    }
+    if (data.type === "updateResult") {
+      updateChecking = false;
+      const status = one("[data-update-status]");
+      const openBtn = one("[data-open-release]");
+      if (data.error) {
+        status.textContent = data.error;
+        openBtn.hidden = true;
+      } else if (data.hasUpdate) {
+        status.textContent = "Доступна версия " + data.latest;
+        openBtn.hidden = false;
+      } else {
+        status.textContent = "Установлена актуальная версия (" + (data.current || hostInfo.version) + ")";
+        openBtn.hidden = true;
+      }
+      render();
+      return;
+    }
+    if (data.type === "adminError") {
+      state.error = data.error || "";
+      render();
+      return;
+    }
+    if (data.type === "ipResult") {
+      ipChecking = false;
+      const badge = one("[data-ip-result]");
+      if (data.error) badge.textContent = data.error;
+      else {
+        const regionNames = new Intl.DisplayNames([language],{type:"region",fallback:"none"});
+        const country = data.country ? (regionNames.of(data.country) || data.country) : "";
+        badge.textContent = data.ip + (country ? " · " + country : "");
+      }
+      render();
+      return;
+    }
+    if (data.type === "configPreview") {
+      const out = one("[data-config-output]");
+      const note = one("[data-config-note]");
+      if (data.error) {
+        out.textContent = data.error;
+        note.textContent = "";
+      } else {
+        out.textContent = data.json || "";
+        note.textContent = data.revealed ? "" : "Секреты скрыты";
+      }
+      if (!one("[data-config-dialog]").open) one("[data-config-dialog]").showModal();
+      return;
+    }
+    if (data.type === "exportedProfile") {
+      if (data.mode === "copy") {
+        importMessage.textContent = "Ссылка скопирована.";
+        if (one("[data-qr-dialog]").open) one("[data-qr-note]").textContent = "Скопировано";
+      } else if (data.mode === "qr") {
+        qrExportId = data.Id;
+        const qrDialog = one("[data-qr-dialog]");
+        const qrBox = one("[data-qr-box]");
+        const qrNote = one("[data-qr-note]");
+        one("[data-qr-title]").textContent = data.Name || "QR-код";
+        const svg = globalThis.renderQrSvg?.(data.Source || "");
+        if (svg) {
+          qrBox.replaceChildren(svg);
+          qrNote.textContent = "";
+        } else {
+          qrBox.replaceChildren();
+          qrNote.textContent = "Конфиг слишком большой для QR-кода — используй «Скопировать».";
+        }
+        if (!qrDialog.open) qrDialog.showModal();
+      }
+      return;
+    }
+    if (data.type === "clipboardText") {
+      const text = (data.text || "").trim();
+      if (data.target === "dialog") {
+        if (!text) dialogMessage.textContent = "Буфер обмена пуст.";
+        else { importInput.value = text; dialogMessage.textContent = ""; }
+      } else {
+        if (!text) { importMessage.textContent = "Буфер обмена пуст."; return; }
+        if (importing) { importMessage.textContent = "Идёт обновление подписки. Попробуй через пару секунд."; return; }
+        importing = true;
+        importMessage.textContent = "Импортируем из буфера…";
+        render();
+        send("import", text, state.profile, state.group, "");
+      }
+      return;
+    }
+    if (["profiles","imported","groupChanged"].includes(data.type)) {
+      imported = data.profiles || [];
+      groups = data.groups || [];
+      if ((data.type === "groupChanged" && !["pinGroup","pinProfile","moveProfile","deleteProfile","deleteRelay"].includes(data.action)) ||
+          (data.type === "imported" && data.select))
+        state.group = data.group;
+      if (!currentGroup()) state.group = groups.find((group) => group.Domain === "junify.fun")?.Id || "local";
+      if (state.profile && !imported.some((entry) => entry.Id === state.profile)) {
+        state.profile = "";
+      }
+      if (!state.profile && imported.length) {
+        const isConnectable = (entry) => !["amneziawg","wdtt","qwdtt"].includes(entry.Protocol);
+        const first = visibleProfiles().find(isConnectable) || imported.find(isConnectable);
+        if (first) state.profile = first.Id;
+      }
+      save();
+      renderGroups();
+      renderProfiles();
+      if (data.type === "profiles") {
+        if (!firstRunBootstrapDone && imported.length === 0 && !importing && bridge) {
+          firstRunBootstrapDone = true;
+          const community = groups.find((group) => group.Locked && group.Kind === "subscription");
+          if (community) {
+            importing = true;
+            importMessage.textContent = "Загружаем серверы Community…";
+            send("refreshGroup", null, "", community.Id);
+            render();
+            return;
+          }
+        }
+        if (!autoConnectTried) {
+          autoConnectTried = true;
+          if (state.autoConnect && state.profile && state.status === "offline") connect();
+        }
+        scheduleAutoUpdates(true);
+      }
+    }
+    if (data.type === "imported") {
+      const wasAuto = autoUpdateActive;
+      importing = false;
+      autoUpdateActive = false;
+      if (!wasAuto) {
+        dialogSubmit.disabled = false;
+        if (dialog.open && dialogAction === "add") dialog.close();
+        importMessage.textContent = "Добавлено: " + data.Added + " · Уже в списке: " + data.Duplicate + " · Пропущено: " + data.Skipped;
+        if (data.RelayAdded) importMessage.textContent += " · WDTT/qWDTT: доступна проверка гостевого входа. Некоторые звонки требуют аккаунт VK.";
+      }
+      drainAutoUpdateQueue();
+    }
+    if (data.type === "importError") {
+      if (data.busy) {
+        dialogSubmit.disabled = false;
+        (dialog.open ? dialogMessage : importMessage).textContent = data.error;
+      } else {
+        const wasAuto = autoUpdateActive;
+        importing = false;
+        autoUpdateActive = false;
+        if (!wasAuto) {
+          dialogSubmit.disabled = false;
+          (dialog.open ? dialogMessage : importMessage).textContent = data.error;
+        }
+        drainAutoUpdateQueue();
+      }
+    }
+    if (data.type === "groupError") {
+      dialogSubmit.disabled = false;
+      (dialog.open ? dialogMessage : importMessage).textContent = data.error;
+    }
+    if (data.type === "groupChanged") {
+      dialogSubmit.disabled = false;
+      if (dialog.open) dialog.close();
+      importMessage.textContent = "";
+    }
+    if (data.type === "manualConfig") {
+      state.profile = "";
+      save();
+    }
+    if (data.type === "ping") {
+      const outcomes = {ok:data.result.Milliseconds + " ms",timeout:"timeout",httpsTimeout:"HTTPS timeout",
+        httpsTlsError:"TLS error",httpError:"HTTP error",httpsError:"profile request failed",coreExited:"core exited",
+        relayLoginRequired:"VK sign-in required (9005)",relayAuthError:"VK authorization failed",relayHandshakeError:"TURN/DTLS failed",
+        coreTimeout:"core did not open its port",localProxyError:"local proxy unreachable",failed:"check failed",unavailable:"unavailable"};
+      const checked = imported.find((item) => item.Id === data.result.Id);
+      const methods = {icmp:"ICMP",tcp:"TCP","proxy-get":"Proxy GET","proxy-head":"Proxy HEAD"};
+      const methodLabel = ["wdtt","qwdtt"].includes(checked?.Protocol) ? "TURN/DTLS" : methods[data.result.Method];
+      log((methodLabel || "Ping") + ": " + (outcomes[data.result.Status] || "check failed") + ".");
+      pingResults.set(pingKey(data.result.Id,data.result.Method,data.result.Core,data.result.Fingerprint),data.result);
+      const entry = imported.find((item) => item.Id === data.result.Id);
+      if (entry) {
+        if (state.sortByPing && !pingingGroup) renderProfiles();
+        else updatePing(entry);
+      }
+    }
+    if (data.type === "pingComplete") {
+      pingingGroup = "";
+      if (data.error) {
+        importMessage.textContent = data.error;
+        imported.filter((entry) => entry.Group === data.group).forEach((entry) => {
+          const key = pingKey(entry.Id,data.method,data.core,data.fingerprint);
+          if (pingResults.get(key)?.Status === "waiting") pingResults.delete(key);
+          updatePing(entry);
+        });
+      } else if (state.sortByPing) {
+        renderProfiles();
+      }
+    }
+    if (data.type === "files") {
+      if (data.core !== state.core || data.mode !== state.mode) return;
+      state.config = data.config || "";
+    }
+    if (data.type === "error") state.error = data.error || "";
+    if (data.type === "status") {
+      if (state.status === "stopping" && data.state !== "offline") return;
+      if (data.state === "online") log("Core started. Connection active.");
+      if (data.state === "offline") log(data.error ? "Connection failed. See the connection status for details." : "Disconnected.");
+      state.status = data.state;
+      state.error = data.error || "";
+      if (state.status === "offline" && reconnect) {
+        reconnect = false;
+        if (!state.error) { connect(); return; }
+      }
+    }
+    render();
+  });
+
+  connection.addEventListener("click", () => {
+    if (state.status === "offline") connect();
+    else {
+      state.status = "stopping";
+      render();
+      send("disconnect");
+    }
+  });
+  all("[data-view]").forEach((button) => button.addEventListener("click", () => {
+    state.view = button.dataset.view;
+    render();
+    if (state.view === "logs") renderLogs();
+    if (!button.closest("nav")) one('nav [aria-current="page"]').focus();
+  }));
+  all("[data-action]").forEach((button) => button.addEventListener("click", () => send(button.dataset.action)));
+  function showDialogFields() {
+    const adding = dialogAction === "add";
+    const kind = dialogKind.value;
+    one("[data-dialog-kind]").hidden = !adding;
+    one("[data-dialog-name]").hidden = !((adding && kind !== "config") || dialogAction === "renameGroup");
+    one("[data-dialog-input]").hidden = !(adding && kind !== "group");
+    one("[data-dialog-file]").hidden = !(adding && kind === "config");
+    one("[data-dialog-target]").hidden = dialogAction !== "moveProfile";
+    dialogName.required = dialogAction === "renameGroup" || adding && kind === "group";
+    importInput.required = adding && kind !== "group";
+    one("[data-dialog-input-label]").textContent = kind === "subscription" ? "Ссылка на подписку" : "Ссылка на сервер или JSON";
+    dialogSubmit.textContent = {add:kind === "group" ? "Создать" : "Добавить",renameGroup:"Сохранить",
+      moveProfile:"Переместить",deleteGroup:"Удалить",deleteProfile:"Удалить"}[dialogAction];
+    dialogSubmit.dataset.danger = String(dialogAction === "deleteGroup" || dialogAction === "deleteProfile");
+  }
+  function openGroupDialog(action,profile = "") {
+    if (!bridge) return;
+    dialogAction = action;
+    movingProfile = profile;
+    groupForm.reset();
+    dialogSubmit.disabled = false;
+    one("#relay-dialog-title").textContent = {add:"Добавить",renameGroup:"Переименовать профиль",
+      moveProfile:"Переместить конфиг",deleteGroup:"Удалить профиль",deleteProfile:"Удалить конфиг"}[action];
+    dialogMessage.textContent = "";
+    if (action === "renameGroup") dialogName.value = currentGroup().Name;
+    if (action === "deleteGroup") dialogMessage.textContent = "Конфиги из «" + currentGroup().Name + "» перейдут в «Одиночные конфиги».";
+    if (action === "deleteProfile") {
+      const target = imported.find((entry) => entry.Id === profile);
+      dialogMessage.textContent = "Удалить «" + (target?.displayName || "конфиг") + "» без возможности восстановления?";
+    }
+    if (action === "moveProfile") {
+      dialogTarget.replaceChildren(...groups.filter((group) => group.Id !== state.group)
+        .map((group) => new Option(groupName(group),group.Id)));
+    }
+    showDialogFields();
+    dialog.showModal();
+  }
+  one("[data-add-group]").addEventListener("click",() => openGroupDialog("add"));
+  one("[data-paste-import]").addEventListener("click",() => { if (bridge && !importing) send("readClipboard","quick"); });
+  one("[data-dialog-paste]").addEventListener("click",() => { if (bridge) send("readClipboard","dialog"); });
+  one("[data-check-ip]").addEventListener("click",() => {
+    if (!bridge || ipChecking) return;
+    ipChecking = true;
+    one("[data-ip-result]").textContent = "Проверяем…";
+    render();
+    send("checkIp");
+  });
+  for (const btn of all("[data-relaunch-admin],[data-relaunch-admin-settings]")) {
+    btn.addEventListener("click",() => { if (bridge) send("relaunchAdmin"); });
+  }
+  for (const btn of all("[data-open-url]")) {
+    btn.addEventListener("click",() => {
+      const url = btn.dataset.openUrl;
+      if (!url) return;
+      if (bridge) send("openUrl", url);
+      else window.open(url, "_blank", "noopener");
+    });
+  }
+  const configDialog = one("[data-config-dialog]");
+  const configReveal = one("[data-config-reveal]");
+  one("[data-inspect-config]").addEventListener("click",() => {
+    if (!bridge) return;
+    configReveal.checked = false;
+    send("inspectConfig","masked");
+  });
+  configReveal.addEventListener("change",() => {
+    if (!bridge) return;
+    send("inspectConfig", configReveal.checked ? "reveal" : "masked");
+  });
+  one("[data-config-copy]").addEventListener("click",async () => {
+    const out = one("[data-config-output]");
+    const note = one("[data-config-note]");
+    try { await navigator.clipboard.writeText(out.textContent); note.textContent = "Скопировано"; }
+    catch { note.textContent = "Выдели и Ctrl+C"; }
+  });
+  one("[data-config-close]").addEventListener("click",() => configDialog.close());
+  one("[data-qr-copy]").addEventListener("click",() => { if (bridge && qrExportId) send("exportProfile","copy",qrExportId); });
+  one("[data-qr-close]").addEventListener("click",() => one("[data-qr-dialog]").close());
+  one("[data-profile-search]").addEventListener("input",(event) => {
+    profileSearchQuery = event.target.value;
+    renderProfiles();
+    render();
+  });
+  one("[data-sort-ping]").addEventListener("click",() => {
+    state.sortByPing = !state.sortByPing;
+    save();
+    renderProfiles();
+    render();
+  });
+  one("[data-check-update]").addEventListener("click",() => {
+    if (!bridge || updateChecking) return;
+    updateChecking = true;
+    one("[data-update-status]").textContent = "Проверяем…";
+    one("[data-open-release]").hidden = true;
+    render();
+    send("checkUpdate");
+  });
+  one("[data-open-release]").addEventListener("click",() => { if (bridge) send("openRelease"); });
+  function selectProfileEntry(nextId) {
+    if (!nextId || state.status === "stopping") return;
+    if (nextId === state.profile && state.status !== "offline") return;
+    state.profile = nextId;
+    state.error = "";
+    save();
+    if (state.status !== "offline") {
+      reconnect = true;
+      state.status = "stopping";
+      send("disconnect");
+    }
+    render();
+  }
+  one("[data-select-fastest]").addEventListener("click",() => {
+    if (state.status === "stopping") return;
+    const candidates = visibleProfiles().filter((entry) => pingLatencyFor(entry) < Infinity);
+    if (!candidates.length) return;
+    candidates.sort((a,b) => pingLatencyFor(a) - pingLatencyFor(b));
+    selectProfileEntry(candidates[0].Id);
+    one('[data-imported-profile="' + state.profile + '"]')?.scrollIntoView({block:"nearest"});
+  });
+  one("[data-dialog-cancel]").addEventListener("click",() => dialog.close());
+  dialogKind.addEventListener("change",showDialogFields);
+  dialogFile.addEventListener("change",async () => {
+    const file = dialogFile.files[0];
+    dialogFile.value = "";
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { dialogMessage.textContent = "Файл больше 2 МБ."; return; }
+    try { importInput.value = await file.text(); dialogMessage.textContent = ""; }
+    catch { dialogMessage.textContent = "Не удалось открыть файл."; }
+  });
+  groupForm.addEventListener("submit",(event) => {
+    event.preventDefault();
+    if (dialogAction === "add" && dialogKind.value !== "group") {
+      if (importing) {
+        dialogMessage.textContent = "Идёт обновление подписки. Подожди пару секунд и нажми «Добавить» снова.";
+        return;
+      }
+      let input = importInput.value.trim();
+      const isUrl = /^https?:\/\//i.test(input);
+      if (dialogKind.value === "subscription") {
+        try {
+          if (/\s/.test(input)) throw new Error();
+          const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(input) ? input : "https://" + input);
+          if (url.protocol !== "https:" || url.username || url.password) throw new Error();
+          input = url.href;
+        } catch {
+          dialogMessage.textContent = "Введи действительную ссылку на подписку.";
+          return;
+        }
+      }
+      if (dialogKind.value === "config" && isUrl) {
+        dialogMessage.textContent = "Для ссылки на подписку выбери тип «Подписка».";
+        return;
+      }
+      importing = true;
+      dialogMessage.textContent = "Импортируем…";
+      send("import",input,state.profile,state.group,dialogName.value.trim());
+    } else {
+      const action = dialogAction === "add" ? "createGroup" : dialogAction;
+      send(action,null,movingProfile,action === "moveProfile" ? dialogTarget.value : state.group,dialogName.value.trim());
+    }
+    dialogSubmit.disabled = true;
+    render();
+  });
+  function selectGroup(id) {
+    state.group = id;
+    save();
+    renderGroups();
+    renderProfiles();
+    one(".profile-results").scrollTop = 0;
+    importMessage.textContent = "";
+    render();
+    groupTabs.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  }
+  groupTabs.addEventListener("click",(event) => {
+    const button = event.target.closest("[data-select-group]");
+    if (button) selectGroup(button.dataset.selectGroup);
+  });
+  let contextProfile = "";
+  function showContextMenu(x,y) {
+    groupMenu.hidden = false;
+    groupMenu.style.left = Math.max(4,Math.min(x,innerWidth-groupMenu.offsetWidth-4)) + "px";
+    groupMenu.style.top = Math.max(4,Math.min(y,innerHeight-groupMenu.offsetHeight-4)) + "px";
+    groupMenu.querySelector("button:not([hidden])").focus();
+  }
+  function openGroupMenu(button,x,y) {
+    const group = groups.find((entry) => entry.Id === button.dataset.selectGroup);
+    if (!bridge || !group || group.Locked) return;
+    contextGroup = group.Id;
+    contextProfile = "";
+    for (const item of groupMenu.querySelectorAll("[data-menu-action]")) item.hidden = true;
+    groupMenu.querySelector('[data-menu-action="pinGroup"] span').textContent = group.Pinned ? "Открепить" : "Закрепить";
+    groupMenu.querySelector('[data-menu-action="pinGroup"]').hidden = Boolean(group.Locked);
+    groupMenu.querySelector('[data-menu-action="renameGroup"]').hidden = group.Kind === "local";
+    groupMenu.querySelector('[data-menu-action="deleteGroup"]').hidden = group.Kind === "local" || Boolean(group.Locked);
+    showContextMenu(x,y);
+  }
+  function closeGroupMenu(restoreFocus = false) {
+    if (groupMenu.hidden) return;
+    groupMenu.hidden = true;
+    if (restoreFocus) (contextProfile ? profileList.querySelector('[data-imported-profile="' + contextProfile + '"]')
+      : groupTabs.querySelector('[data-select-group="' + contextGroup + '"]'))?.focus({preventScroll:true});
+    contextGroup = "";
+    contextProfile = "";
+  }
+  function openProfileMenu(card,x,y) {
+    const id = card?.querySelector("[data-imported-profile]")?.dataset.importedProfile;
+    const profile = imported.find((entry) => entry.Id === id);
+    if (!bridge || !profile) return;
+    contextGroup = profile.Group;
+    contextProfile = id;
+    for (const item of groupMenu.querySelectorAll("[data-menu-action]")) {
+      const a = item.dataset.menuAction;
+      item.hidden = !(a === "pinProfile" || a === "copyProfile" || a === "qrProfile" || (a === "deleteProfile" && profile.CanDelete));
+    }
+    groupMenu.querySelector('[data-menu-action="pinProfile"] span').textContent = profile.Pinned ? "Открепить" : "Закрепить";
+    showContextMenu(x,y);
+  }
+  profileList.addEventListener("contextmenu",(event) => {
+    const card = event.target.closest(".profile-card");
+    if (!card || !bridge) return;
+    event.preventDefault();
+    openProfileMenu(card,event.clientX,event.clientY);
+  });
+  profileList.addEventListener("keydown",(event) => {
+    const card = event.target.closest(".profile-card");
+    if (!card || !bridge || !(event.key === "ContextMenu" || event.shiftKey && event.key === "F10")) return;
+    event.preventDefault();
+    const rect = card.getBoundingClientRect();
+    openProfileMenu(card,rect.left,rect.bottom);
+  });
+  groupTabs.addEventListener("contextmenu",(event) => {
+    const button = event.target.closest("[data-select-group]");
+    if (!button || !bridge) return;
+    event.preventDefault();
+    openGroupMenu(button,event.clientX,event.clientY);
+  });
+  groupTabs.addEventListener("keydown",(event) => {
+    const button = event.target.closest("[data-select-group]");
+    if (!button || !bridge || !(event.key === "ContextMenu" || event.shiftKey && event.key === "F10")) return;
+    event.preventDefault();
+    const rect = button.getBoundingClientRect();
+    openGroupMenu(button,rect.left,rect.bottom);
+  });
+  groupMenu.addEventListener("click",(event) => {
+    const item = event.target.closest("[data-menu-action]");
+    if (!item || !contextGroup) return;
+    const id = contextGroup;
+    const profile = contextProfile;
+    const action = item.dataset.menuAction;
+    closeGroupMenu();
+    if (action === "pinProfile") send(action,null,profile,id);
+    else if (action === "copyProfile") send("exportProfile","copy",profile,id);
+    else if (action === "qrProfile") send("exportProfile","qr",profile,id);
+    else if (action === "deleteProfile") openGroupDialog("deleteProfile",profile);
+    else if (action === "pinGroup") send(action,null,state.profile,id);
+    else {
+      selectGroup(id);
+      openGroupDialog(action);
+    }
+  });
+  groupMenu.addEventListener("keydown",(event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeGroupMenu(true);
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const items = [...groupMenu.querySelectorAll("button:not([hidden])")];
+      const delta = event.key === "ArrowDown" ? 1 : -1;
+      items[(items.indexOf(document.activeElement)+delta+items.length)%items.length].focus();
+    }
+  });
+  document.addEventListener("pointerdown",(event) => {
+    if (!groupMenu.contains(event.target)) closeGroupMenu();
+  });
+  groupTabs.addEventListener("scroll",() => closeGroupMenu());
+  window.addEventListener("resize",() => closeGroupMenu());
+  all("[data-scroll-groups]").forEach((button) => button.addEventListener("click",() => {
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    groupTabs.scrollBy({left:Number(button.dataset.scrollGroups)*Math.max(120,groupTabs.clientWidth*.65),behavior});
+  }));
+  one('[data-group-action="refreshGroup"]').addEventListener("click",() => {
+    if (!bridge || importing) return;
+    importing = true;
+    importMessage.textContent = "Обновляем подписку…";
+    render();
+    send("refreshGroup");
+  });
+  pingGroupButton.addEventListener("click", () => {
+    const targets = visibleProfiles().filter(canPing);
+    if (!targets.length || !bridge || pingingGroup) return;
+    pingingGroup = state.group;
+    for (const entry of targets) {
+      pingResults.set(pingKey(entry.Id),{Status:"waiting"});
+      updatePing(entry);
+    }
+    render();
+    send("pingGroup", profileSearchQuery.trim() ? targets.map((entry) => entry.Id).join(",") : null);
+  });
+  profileList.addEventListener("click", (event) => {
+    const remove = event.target.closest("[data-delete-profile]");
+    if (remove) {
+      openGroupDialog("deleteProfile", remove.dataset.deleteProfile);
+      return;
+    }
+    const move = event.target.closest("[data-move-profile]");
+    if (move) { openGroupDialog("moveProfile",move.dataset.moveProfile); return; }
+    const ping = event.target.closest("[data-ping-profile]");
+    if (ping) {
+      const entry = imported.find((item) => item.Id === ping.dataset.pingProfile);
+      if (!entry || !bridge) return;
+      pingResults.set(pingKey(entry.Id),{Status:"waiting"});
+      updatePing(entry);
+      send("pingProfile",null,entry.Id);
+      return;
+    }
+    if (event.target.closest(".profile-ping-row")) return;
+    const button = event.target.closest(".profile-card")?.querySelector("[data-imported-profile]");
+    if (!button || state.status === "stopping") return;
+    selectProfileEntry(button.dataset.importedProfile);
+    one('[data-imported-profile="' + state.profile + '"]')?.focus({preventScroll:true});
+  });
+  for (const key of ["core","mode"]) {
+    all("[data-" + key + "]").forEach((button) => button.addEventListener("click", () => {
+      const value = button.dataset[key];
+      if (value === state[key]) return;
+      state[key] = value;
+      if (key === "core" && state.pingMethod.startsWith("proxy-")) imported.forEach(updatePing);
+      state.config = "";
+      state.error = "";
+      save();
+      send("inspect");
+      if (state.status !== "offline") {
+        reconnect = true;
+        state.status = "stopping";
+        send("disconnect");
+      }
+      render();
+    }));
+  }
+  const preview = new URLSearchParams(location.search);
+  if (!bridge && preview.get("preview") === "1") {
+    const screen = preview.get("screen");
+    if (["home","profiles","settings"].includes(screen)) state.view = screen;
+    imported = ["Финляндия","Нидерланды","Польша"].map((Name,index)=>({
+      Id:"preview-" + index,Name,Protocol:"vless",Security:"reality",Transport:"tcp",
+      Group:"preview-community",CanPing:false,CanProxyPing:false
+    }));
+    groups = [{Id:"local",Name:"Одиночные конфиги",Kind:"local",Pinned:true,Locked:true},
+      {Id:"preview-community",Name:"Community",Kind:"subscription",Pinned:true,Locked:true,Domain:"junify.fun"}];
+    state.group = "preview-community";
+    state.profile = imported[0].Id;
+    renderGroups();
+    renderProfiles();
+  }
+  render();
+  send("inspect");
+  send("listProfiles");
+})();
+</script>
+
+<script>globalThis.lucide?.createIcons();</script>
+</body>
+</html>
