@@ -23,7 +23,7 @@ use models::{
     LOCAL_GROUP_ID,
 };
 
-const APP_VERSION: &str = "1.0.0-beta.4";
+const APP_VERSION: &str = "1.0.0-beta.5";
 const INDEX_HTML: &[u8] = include_bytes!("../ui/index.html");
 const LUCIDE_JS: &[u8] = include_bytes!("../ui/lucide.min.js");
 const QR_JS: &[u8] = include_bytes!("../ui/qr.js");
@@ -829,6 +829,40 @@ fn handle_ipc(
                     Err(e) => send_ui(&proxy_c, json!({ "type": "ipResult", "error": e })),
                 }
             });
+        }
+
+        "listProcesses" => {
+            let mut set = std::collections::BTreeSet::new();
+            if let Ok(entries) = std::fs::read_dir("/proc") {
+                for entry in entries.flatten() {
+                    let fname = entry.file_name();
+                    let s = fname.to_string_lossy();
+                    if !s.chars().all(|c| c.is_ascii_digit()) {
+                        continue;
+                    }
+                    if let Ok(comm) = std::fs::read_to_string(entry.path().join("comm")) {
+                        let name = comm.trim().to_string();
+                        if name.is_empty()
+                            || name.starts_with("kworker")
+                            || name.starts_with("ksoftirqd")
+                            || name.starts_with("migration")
+                            || name.starts_with("rcu_")
+                            || name.starts_with("watchdog")
+                            || name.starts_with("cpuhp")
+                            || name.starts_with("irq/")
+                            || name.starts_with("gsd-")
+                            || name.starts_with("gvfs")
+                            || name.starts_with("at-spi")
+                            || matches!(name.as_str(), "systemd" | "dbus-daemon" | "kthreadd" | "init" | "bash" | "sh")
+                        {
+                            continue;
+                        }
+                        set.insert(name);
+                    }
+                }
+            }
+            let list: Vec<String> = set.into_iter().collect();
+            send_ui(&proxy, json!({ "type": "processList", "processes": list }));
         }
 
         "inspectConfig" => {

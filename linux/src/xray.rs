@@ -43,11 +43,11 @@ fn parse_routing_rules(text: &str) -> Result<Vec<(String, String, String)>, Stri
         let rest: Vec<&str> = parts.collect();
         let value = rest.join(" ");
         if !matches!(action.as_str(), "vpn" | "direct" | "block")
-            || !matches!(kind.as_str(), "domain" | "ip")
+            || !matches!(kind.as_str(), "domain" | "ip" | "process")
             || value.is_empty()
         {
             return Err(format!(
-                "Invalid routing rule on line {}: expected '<vpn|direct|block> <domain|ip> <value>'",
+                "Invalid routing rule on line {}: expected '<vpn|direct|block> <domain|ip|process> <value>'",
                 idx + 1
             ));
         }
@@ -185,6 +185,8 @@ pub fn build_runtime_config(prof: &Profile, settings: &AppSettings) -> Result<Va
                     let mut entry = json!({ "type": "field" });
                     if kind == "domain" {
                         entry["domain"] = json!([val]);
+                    } else if kind == "process" {
+                        entry["process"] = json!([val]);
                     } else {
                         entry["ip"] = json!([val]);
                     }
@@ -244,6 +246,8 @@ pub fn build_runtime_config(prof: &Profile, settings: &AppSettings) -> Result<Va
         };
         if kind == "domain" {
             rules.push(json!({ "type": "field", "domain": [val], "outboundTag": tag }));
+        } else if kind == "process" {
+            rules.push(json!({ "type": "field", "process": [val], "outboundTag": tag }));
         } else {
             rules.push(json!({ "type": "field", "ip": [val], "outboundTag": tag }));
         }

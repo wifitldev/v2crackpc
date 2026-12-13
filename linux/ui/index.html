@@ -7,7 +7,7 @@
 <title>v2crackPC Linux</title>
 <style>
   :root {color-scheme:dark}
-  body {margin:0;background:#11141a;color:#e2e8f4}
+  body {margin:0;background:#11141a}
 </style>
 <script src="lucide.min.js"></script>
 <script src="qr.js"></script>
@@ -222,6 +222,33 @@
 #relay-m3 .group-menu button[data-menu-action="deleteGroup"],#relay-m3 .group-menu button[data-menu-action="deleteProfile"] {color:var(--danger)}
 #relay-m3 .group-dialog {width:min(92vw,460px);max-height:88dvh;border:1px solid var(--edge);border-radius:24px;padding:20px;background:var(--surface);color:var(--ink)}
 #relay-m3 .group-dialog.config-dialog {width:min(94vw,680px)}
+#relay-m3 .group-dialog.routing-dialog {width:min(94vw,860px);height:min(88dvh,680px);padding:20px 22px}
+#relay-m3 .group-dialog.routing-dialog[open] {display:flex;flex-direction:column;gap:12px}
+#relay-m3 .routing-head {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#relay-m3 .routing-head h2 {margin:0;font-size:20px}
+#relay-m3 .routing-tabs {display:flex;gap:6px}
+#relay-m3 .routing-tabs button {padding:6px 14px;border-radius:999px;border:1px solid var(--edge);background:var(--low);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+#relay-m3 .routing-tabs button[aria-selected="true"] {background:var(--primary);color:var(--on-primary);border-color:transparent;font-weight:600}
+#relay-m3 .routing-top-bar {display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--low);border:1px solid color-mix(in srgb,var(--edge) 35%,transparent)}
+#relay-m3 .routing-top-bar label {display:inline-flex;align-items:center;gap:6px;font-size:13px}
+#relay-m3 .routing-pane {flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
+#relay-m3 .routing-pane[hidden] {display:none}
+#relay-m3 .routing-proc-add {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#relay-m3 .routing-proc-add input {flex:1;min-width:180px;padding:8px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--low);color:var(--ink);font:inherit}
+#relay-m3 .routing-proc-chips {display:flex;flex-wrap:wrap;gap:8px}
+#relay-m3 .proc-chip {display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--low);border:1px solid color-mix(in srgb,var(--edge) 45%,transparent);font-size:13px}
+#relay-m3 .proc-chip .badge {font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;text-transform:uppercase}
+#relay-m3 .proc-chip .badge-direct {background:var(--online);color:var(--on-online)}
+#relay-m3 .proc-chip .badge-vpn {background:var(--primary-container);color:var(--on-primary-container)}
+#relay-m3 .proc-chip .badge-block {background:var(--danger);color:var(--on-danger)}
+#relay-m3 .proc-chip button {border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px}
+#relay-m3 .proc-picker-box {flex:1;min-height:140px;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--low);border:1px solid color-mix(in srgb,var(--edge) 35%,transparent)}
+#relay-m3 .proc-picker-head {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#relay-m3 .proc-picker-head input {flex:1;min-width:160px;padding:6px 10px;border-radius:8px;border:1px solid var(--edge);background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
+#relay-m3 .proc-picker-list {display:flex;flex-wrap:wrap;gap:6px;overflow:auto;max-height:220px}
+#relay-m3 .proc-pick-btn {padding:5px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--edge) 45%,transparent);background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+#relay-m3 .proc-pick-btn:hover {border-color:var(--primary);background:var(--primary-container);color:var(--on-primary-container)}
+#relay-m3 .routing-textarea-big {flex:1;min-height:240px;width:100%;box-sizing:border-box;resize:none;background:var(--low);color:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:12px;font:13px/1.55 Consolas,"Cascadia Mono",monospace}
 #relay-m3 .group-dialog .config-preview {max-height:55dvh;min-height:180px;margin:8px 0}
 #relay-m3 .group-dialog .dialog-label-row {display:flex;align-items:center;justify-content:space-between;gap:8px}
 #relay-m3 .group-dialog .dialog-inline-btn {min-height:28px;padding:0 10px;border:1px solid var(--edge);border-radius:100px;font-size:12px}
@@ -492,36 +519,13 @@
               <option value="profile">Из профиля</option>
             </select>
           </div>
-          <details class="settings-row appearance-fold">
-            <summary class="cursor-interaction">Маршрутизация</summary>
-            <p><label for="relay-routing-mode">Режим для остального трафика</label>
-              <select id="relay-routing-mode" class="ping-method">
-                <option value="profile">Из профиля</option>
-                <option value="vpn">Через VPN</option>
-                <option value="direct">Напрямую</option>
-                <option value="block">Блокировать</option>
-              </select>
-            </p>
-            <p><label for="relay-routing-strategy">Доменная стратегия</label>
-              <select id="relay-routing-strategy" class="ping-method">
-                <option value="profile">Из профиля</option>
-                <option value="AsIs">AsIs</option>
-                <option value="IPIfNonMatch">IPIfNonMatch</option>
-                <option value="IPOnDemand">IPOnDemand</option>
-              </select>
-            </p>
-            <p><label><input id="relay-routing-local" type="checkbox"> Локальные сети IPv4 и IPv6 напрямую</label></p>
-            <label for="relay-routing-rules">Правила сверху вниз</label>
-            <p>
-              <label for="relay-routing-country">Страна или территория</label>
-              <select id="relay-routing-country" class="ping-method" data-codes="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW ZZ"></select>
-              <button type="button" class="ping-method" data-routing-preset="domains">Домены напрямую</button>
-              <button type="button" class="ping-method" data-routing-preset="ip">IP напрямую</button>
-            </p>
-            <textarea id="relay-routing-rules" rows="4" maxlength="16000" style="box-sizing:border-box;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:8px" placeholder="direct domain example.org&#10;vpn ip 203.0.113.0/24&#10;block ip 2001:db8::/32"></textarea>
-            <p class="routing-error" data-routing-error role="status"></p>
-            <p class="label">Формат правила — действие vpn/direct/block, тип domain/ip и адрес. Изменения применятся при следующем подключении.</p>
-          </details>
+          <div class="settings-row">
+            <div class="line-copy">
+              <strong>Маршрутизация</strong>
+              <span class="label" data-routing-summary>Программы (.exe / Linux), домены и IP</span>
+            </div>
+            <button type="button" class="settings-action-btn cursor-interaction" data-open-routing>Настроить</button>
+          </div>
           <details class="settings-row appearance-fold">
             <summary class="cursor-interaction">Поддержка протоколов</summary>
             <p><strong>Подключение доступно:</strong> VLESS, VMess, Trojan, Shadowsocks, WireGuard и Hysteria 2 (включая mport и pinSHA256). Поддерживаются TLS-параметры pcs/vcn, gRPC multiMode и XHTTP extra. MASQUE можно добавить в формате JSON Xray.</p>
@@ -533,7 +537,7 @@
             <div class="about-header">
               <span class="brand-icon"><i data-lucide="shield" aria-hidden="true"></i></span>
               <div class="line-copy">
-                <strong>v2crackPC Linux <span class="label" data-app-version>1.0.0-beta.4</span></strong>
+                <strong>v2crackPC Linux <span class="label" data-app-version>1.0.0-beta.5</span></strong>
                 <span class="label">Linux x64 · Rust · WebKitGTK · Xray</span>
               </div>
             </div>
@@ -601,6 +605,70 @@
       <button type="button" data-config-close>Закрыть</button>
     </div>
   </dialog>
+  <dialog class="group-dialog routing-dialog" data-routing-dialog aria-labelledby="relay-routing-modal-title">
+    <div class="routing-head">
+      <h2 id="relay-routing-modal-title">Маршрутизация</h2>
+      <div class="routing-tabs" role="tablist">
+        <button type="button" role="tab" data-routing-tab="apps" aria-selected="true">Программы</button>
+        <button type="button" role="tab" data-routing-tab="rules" aria-selected="false">Домены и IP</button>
+      </div>
+    </div>
+    <div class="routing-top-bar">
+      <label>Остальной трафик:
+        <select id="relay-routing-mode" class="ping-method">
+          <option value="profile">Из профиля</option>
+          <option value="vpn">Через VPN</option>
+          <option value="direct">Напрямую</option>
+          <option value="block">Блокировать</option>
+        </select>
+      </label>
+      <label>Стратегия:
+        <select id="relay-routing-strategy" class="ping-method">
+          <option value="profile">Из профиля</option>
+          <option value="AsIs">AsIs</option>
+          <option value="IPIfNonMatch">IPIfNonMatch</option>
+          <option value="IPOnDemand">IPOnDemand</option>
+        </select>
+      </label>
+      <label><input id="relay-routing-local" type="checkbox"> Локальные сети напрямую</label>
+    </div>
+    <div class="routing-pane" data-routing-pane="apps">
+      <div class="routing-proc-add">
+        <input type="text" id="relay-proc-input" placeholder="Имя программы (например steam.exe, discord.exe, firefox)">
+        <select id="relay-proc-action" class="ping-method">
+          <option value="direct">Напрямую (в обход VPN)</option>
+          <option value="vpn">Через VPN</option>
+          <option value="block">Блокировать</option>
+        </select>
+        <button type="button" class="settings-action-btn cursor-interaction" data-proc-add>+ Добавить</button>
+      </div>
+      <div class="routing-proc-chips" data-proc-rules-list></div>
+      <div class="proc-picker-box">
+        <div class="proc-picker-head">
+          <strong style="font-size:13px">Запущенные программы</strong>
+          <input type="search" id="relay-proc-search" placeholder="Поиск процесса…">
+          <button type="button" class="ping-method cursor-interaction" data-proc-refresh>Обновить</button>
+        </div>
+        <div class="proc-picker-list" data-proc-running-list><span class="label">Нажми «Обновить», чтобы загрузить список запущенных программ.</span></div>
+      </div>
+      <span class="label">Маршрутизация по процессам работает нативно в Xray 26 (лучше всего в режиме TUN).</span>
+    </div>
+    <div class="routing-pane" data-routing-pane="rules" hidden>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label for="relay-routing-country" style="font-size:13px">Пресет страны:</label>
+        <select id="relay-routing-country" class="ping-method" data-codes="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW ZZ"></select>
+        <button type="button" class="ping-method cursor-interaction" data-routing-preset="domains">+ Домены напрямую</button>
+        <button type="button" class="ping-method cursor-interaction" data-routing-preset="ip">+ IP напрямую</button>
+      </div>
+      <textarea id="relay-routing-rules" class="routing-textarea-big" maxlength="16000" spellcheck="false" placeholder="direct process steam.exe&#10;direct domain ru&#10;direct ip geoip:ru&#10;vpn domain youtube.com&#10;block domain ads.example.com"></textarea>
+      <p class="routing-error" data-routing-error role="status" style="margin:0"></p>
+      <span class="label">Формат: действие (vpn / direct / block), тип (process / domain / ip) и значение.</span>
+    </div>
+    <div class="dialog-actions" style="margin-top:auto">
+      <span class="label" style="margin-right:auto">Изменения применятся при следующем подключении.</span>
+      <button type="button" data-routing-close data-primary="true">Готово</button>
+    </div>
+  </dialog>
 </section>
 <script>
 (() => {
@@ -611,7 +679,7 @@
   const state = { view:"home", status:"offline", core:"Xray", mode:"proxy", config:"", error:"", profile:"", group:"", proxyPort:10809, pingMethod:"proxy-get", fingerprint:"firefox",
     accents:{controls:"default",panels:"default",navigation:"default",background:"default"}, customAccents:[], background:"default",
     autoConnect:false, autoUpdate:"off", sortByPing:false };
-  const hostInfo = { isAdmin:null, autostart:false, version:"1.0.0-beta.3", os:"" };
+  const hostInfo = { isAdmin:null, autostart:false, version:"1.0.0-beta.5", os:"" };
   let profileSearchQuery = "";
   let autoConnectTried = false;
   let firstRunBootstrapDone = false;
@@ -693,7 +761,7 @@
     "Закрыть":["Close","关闭"],"Копировать ссылку":["Copy link","复制链接"],
     "QR-код":["QR code","二维码"],"Удалить конфиг":["Delete profile","删除配置"],
     "Запуск и автоподключение":["Startup & auto-connect","启动与自动连接"],
-    "С системой (автозапуск)":["Start with system","开机自启"],
+    "С системой (автозапуск)":["Start with system","随 Windows 启动"],
     "Автоподключение":["Auto-connect","自动连接"],
     "Автообновление подписок":["Subscription auto-update","订阅自动更新"],
     "Отключено":["Disabled","关闭"],"При запуске":["On startup","启动时"],
@@ -771,7 +839,7 @@
     logOutput.textContent = logEntries.map(({at,message}) => at.toLocaleTimeString("ru-RU") + "  " + message).join("\n");
     if (atBottom) logOutput.scrollTop = logOutput.scrollHeight;
   }
-  log("v2crackPC Linux started.");
+  log("v2crackPC started.");
   const trafficDownload = one("[data-download-rate]");
   const trafficUpload = one("[data-upload-rate]");
   const trafficReceived = one("[data-received]");
@@ -856,7 +924,7 @@
   one("[data-copy-logs]").addEventListener("click",async () => {
     const notice = one("[data-log-notice]");
     renderLogs();
-    const header = "=== v2crackPC Linux " + (hostInfo.version || "1.0.0-beta.4") +
+    const header = "=== v2crackPC " + (hostInfo.version || "1.0.0-beta.5") +
       " | " + (hostInfo.os || "Linux") +
       " | " + state.core + " (" + state.mode + ")" +
       " | admin=" + (hostInfo.isAdmin === true ? "yes" : hostInfo.isAdmin === false ? "no" : "unknown") + " ===\n";
@@ -962,16 +1030,140 @@
       const trimmed = lines[i].trim();
       if (!trimmed || trimmed.startsWith("#")) continue;
       const match = trimmed.match(/^(\S+)\s+(\S+)\s+(.+)$/);
-      if (!match || !["vpn","direct","block"].includes(match[1]) || !["domain","ip"].includes(match[2]) ||
+      if (!match || !["vpn","direct","block"].includes(match[1]) || !["domain","ip","process"].includes(match[2]) ||
           (match[2] === "ip" && !isValidRoutingIp(match[3].trim())) ||
-          (match[2] === "domain" && !isValidRoutingDomain(match[3].trim()))) {
-        routingError.textContent = "Ошибка в строке " + (i + 1) + ": ожидается действие (vpn/direct/block), тип (domain/ip) и корректный адрес.";
+          (match[2] === "domain" && !isValidRoutingDomain(match[3].trim())) ||
+          (match[2] === "process" && !match[3].trim())) {
+        routingError.textContent = "Ошибка в строке " + (i + 1) + ": ожидается действие (vpn/direct/block), тип (process/domain/ip) и корректное значение.";
         return;
       }
     }
     routingError.textContent = "";
   }
   validateRoutingInput();
+
+  // Routing modal dialog & Process routing UI
+  const routingDialog = one("[data-routing-dialog]");
+  const routingSummary = one("[data-routing-summary]");
+  const procInput = one("#relay-proc-input");
+  const procAction = one("#relay-proc-action");
+  const procRulesList = one("[data-proc-rules-list]");
+  const procSearch = one("#relay-proc-search");
+  const procRunningList = one("[data-proc-running-list]");
+  let runningProcesses = [];
+
+  function parseProcessRules() {
+    const out = [];
+    const lines = routingRules.value.replace(/\r\n/g, "\n").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].trim().match(/^(vpn|direct|block)\s+process\s+(.+)$/i);
+      if (m) out.push({ lineIndex: i, action: m[1].toLowerCase(), name: m[2].trim() });
+    }
+    return out;
+  }
+
+  function renderRoutingSummary() {
+    if (!routingSummary) return;
+    const lines = routingRules.value.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+    const procs = parseProcessRules().length;
+    const others = Math.max(0, lines.length - procs);
+    const modeNames = { profile: "из профиля", vpn: "через VPN", direct: "напрямую", block: "блокировать" };
+    const modeLabel = modeNames[routingMode.value] || routingMode.value;
+    routingSummary.textContent = "Программ: " + procs + " · Доменов/IP: " + others + " · По умолчанию: " + modeLabel;
+  }
+
+  function renderProcessRules() {
+    if (!procRulesList) return;
+    const list = parseProcessRules();
+    if (!list.length) {
+      procRulesList.innerHTML = '<span class="label">Пока нет правил для программ. Введи имя процесса или выбери из запущенных ниже.</span>';
+      renderRoutingSummary();
+      return;
+    }
+    const actionLabels = { direct: "DIRECT", vpn: "VPN", block: "BLOCK" };
+    procRulesList.replaceChildren(...list.map(item => {
+      const chip = document.createElement("span");
+      chip.className = "proc-chip";
+      const badge = document.createElement("span");
+      badge.className = "badge badge-" + item.action;
+      badge.textContent = actionLabels[item.action] || item.action;
+      const label = document.createElement("span");
+      label.textContent = item.name;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.title = "Удалить";
+      del.textContent = "✕";
+      del.addEventListener("click", () => {
+        const lines = routingRules.value.replace(/\r\n/g, "\n").split("\n");
+        lines.splice(item.lineIndex, 1);
+        routingRules.value = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+        routingRules.dispatchEvent(new Event("input"));
+      });
+      chip.append(badge, label, del);
+      return chip;
+    }));
+    renderRoutingSummary();
+  }
+
+  function addProcessRule(procName, action) {
+    const clean = String(procName || "").trim();
+    if (!clean) return;
+    const act = ["vpn","direct","block"].includes(action) ? action : "direct";
+    const ruleLine = act + " process " + clean;
+    const existing = routingRules.value.replace(/\r\n/g, "\n").split("\n").map(l => l.trim());
+    if (existing.some(l => l.toLowerCase() === ruleLine.toLowerCase())) return;
+    const updated = [ruleLine, ...existing.filter(Boolean)].join("\n");
+    if (updated.length > routingRules.maxLength) return;
+    routingRules.value = updated;
+    routingRules.dispatchEvent(new Event("input"));
+  }
+
+  function renderRunningProcesses() {
+    if (!procRunningList) return;
+    const q = (procSearch?.value || "").trim().toLowerCase();
+    const filtered = runningProcesses.filter(n => !q || n.toLowerCase().includes(q));
+    if (!filtered.length) {
+      procRunningList.innerHTML = '<span class="label">' + (runningProcesses.length ? 'Ничего не найдено.' : 'Нажми «Обновить», чтобы загрузить список запущенных программ.') + '</span>';
+      return;
+    }
+    procRunningList.replaceChildren(...filtered.map(name => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "proc-pick-btn";
+      btn.textContent = "+ " + name;
+      btn.addEventListener("click", () => addProcessRule(name, procAction?.value || "direct"));
+      return btn;
+    }));
+  }
+
+  one("[data-open-routing]")?.addEventListener("click", () => {
+    renderProcessRules();
+    if (routingDialog && !routingDialog.open) routingDialog.showModal();
+    if (bridge && !runningProcesses.length) send("listProcesses");
+  });
+  one("[data-routing-close]")?.addEventListener("click", () => routingDialog?.close());
+  for (const tabBtn of all("[data-routing-tab]")) {
+    tabBtn.addEventListener("click", () => {
+      const target = tabBtn.dataset.routingTab;
+      for (const b of all("[data-routing-tab]")) b.setAttribute("aria-selected", String(b === tabBtn));
+      for (const pane of all("[data-routing-pane]")) pane.hidden = pane.dataset.routingPane !== target;
+    });
+  }
+  one("[data-proc-add]")?.addEventListener("click", () => {
+    addProcessRule(procInput?.value, procAction?.value || "direct");
+    if (procInput) procInput.value = "";
+  });
+  procInput?.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addProcessRule(procInput.value, procAction?.value || "direct");
+      procInput.value = "";
+    }
+  });
+  one("[data-proc-refresh]")?.addEventListener("click", () => {
+    if (bridge) send("listProcesses");
+  });
+  procSearch?.addEventListener("input", renderRunningProcesses);
   const routingCountry = one("#relay-routing-country");
   const countryCodes = (routingCountry.dataset.codes || "CN IR RU").split(" ");
   function renderRoutingCountries() {
@@ -1004,9 +1196,11 @@
       state.routing = {mode:routingMode.value || "profile",strategy:routingStrategy.value || "profile",
         local:routingLocal.checked,rules:routingRules.value};
       validateRoutingInput();
+      renderProcessRules();
       save();
     });
   }
+  renderProcessRules();
 
   function send(action, input, profile = state.profile, group = state.group, name) {
     const trayLabels = action === "trayState"
@@ -1337,7 +1531,7 @@
     one("[data-tun-admin-hint]").hidden = !needsAdmin;
     one("[data-check-ip]").disabled = !bridge || ipChecking;
     one("[data-check-update]").disabled = !bridge || updateChecking;
-    one("[data-app-version]").textContent = hostInfo.version || "1.0.0-beta.3";
+    one("[data-app-version]").textContent = hostInfo.version || "1.0.0-beta.5";
     autostartInput.checked = hostInfo.autostart === true;
     autostartInput.disabled = !bridge;
     renderTraffic();
@@ -1628,6 +1822,11 @@
         badge.textContent = data.ip + (country ? " · " + country : "");
       }
       render();
+      return;
+    }
+    if (data.type === "processList") {
+      runningProcesses = Array.isArray(data.processes) ? data.processes : [];
+      renderRunningProcesses();
       return;
     }
     if (data.type === "configPreview") {

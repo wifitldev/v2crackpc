@@ -323,9 +323,10 @@ internal sealed class ConnectionController : IDisposable
             var fields = trimmed.Split(new[]{' ','\t'},3,StringSplitOptions.RemoveEmptyEntries);
             string value = fields.Length == 3 ? fields[2].Trim() : "";
             if (fields.Length != 3 || !targets.ContainsKey(fields[0]) ||
-                (fields[1] != "domain" && fields[1] != "ip") ||
+                (fields[1] != "domain" && fields[1] != "ip" && fields[1] != "process") ||
                 (fields[1] == "ip" && !IsRoutingAddress(value)) ||
-                (fields[1] == "domain" && !IsRoutingDomain(value)))
+                (fields[1] == "domain" && !IsRoutingDomain(value)) ||
+                (fields[1] == "process" && !IsRoutingProcess(value)))
                 throw new InvalidOperationException("Некорректное правило маршрутизации в строке " + lineNumber + ".");
             if (fields[1] == "domain" && !value.Contains(":")) value = "domain:" + value;
             hasDomainRule |= fields[1] == "domain";
@@ -370,6 +371,13 @@ internal sealed class ConnectionController : IDisposable
         for (int suffix = 2; tags.Contains(tag); suffix++) tag = prefix + "-" + suffix;
         tags.Add(tag);
         return tag;
+    }
+
+    private static bool IsRoutingProcess(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Length > 260) return false;
+        foreach (char c in value) if (char.IsControl(c)) return false;
+        return true;
     }
 
     private static bool IsRoutingDomain(string value)
