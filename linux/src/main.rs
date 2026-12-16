@@ -678,7 +678,7 @@ fn handle_ipc(
                 }
                 "renameGroup" => {
                     let clean = name_arg.trim();
-                    let next_url = input_str.trim();
+                    let next_url = input.trim();
                     if !clean.is_empty() {
                         if let Some(g) = app.catalog.groups.iter_mut().find(|g| g.id == group_id && !g.locked) {
                             g.name = clean.to_string();
