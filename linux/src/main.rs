@@ -23,7 +23,7 @@ use models::{
     LOCAL_GROUP_ID,
 };
 
-const APP_VERSION: &str = "1.0.0-beta.6";
+const APP_VERSION: &str = "1.0.0-beta.7";
 const INDEX_HTML: &[u8] = include_bytes!("../ui/index.html");
 const LUCIDE_JS: &[u8] = include_bytes!("../ui/lucide.min.js");
 const QR_JS: &[u8] = include_bytes!("../ui/qr.js");
@@ -649,12 +649,21 @@ fn handle_ipc(
             });
         }
 
-        "pinProfile" | "deleteProfile" | "moveProfile" | "renameGroup" | "pinGroup" | "deleteGroup" => {
+        "pinProfile" | "renameProfile" | "deleteProfile" | "moveProfile" | "renameGroup" | "pinGroup" | "deleteGroup" => {
             let mut app = state.lock().unwrap();
+            let mut url_changed = false;
             match action {
                 "pinProfile" => {
                     if let Some(p) = app.catalog.profiles.iter_mut().find(|p| p.id == prof_id) {
                         p.pinned = !p.pinned;
+                    }
+                }
+                "renameProfile" => {
+                    let clean = name_arg.trim();
+                    if !clean.is_empty() {
+                        if let Some(p) = app.catalog.profiles.iter_mut().find(|p| p.id == prof_id) {
+                            p.name = clean.to_string();
+                        }
                     }
                 }
                 "deleteProfile" => {
@@ -669,9 +678,24 @@ fn handle_ipc(
                 }
                 "renameGroup" => {
                     let clean = name_arg.trim();
+                    let next_url = input_str.trim();
                     if !clean.is_empty() {
                         if let Some(g) = app.catalog.groups.iter_mut().find(|g| g.id == group_id && !g.locked) {
                             g.name = clean.to_string();
+                            if !next_url.is_empty() && next_url.starts_with("https://") && g.url.is_some() {
+                                let old_url = g.url.clone();
+                                g.url = Some(next_url.to_string());
+                                if let Ok(parsed) = reqwest::Url::parse(next_url) {
+                                    g.domain = parsed.host_str().map(|s| s.to_string());
+                                }
+                                for p in &mut app.catalog.profiles {
+                                    if p.group == group_id || (old_url.is_some() && p.subscription == old_url) {
+                                        p.subscription = Some(next_url.to_string());
+                                        p.group = group_id.clone();
+                                    }
+                                }
+                                url_changed = true;
+                            }
                         }
                     }
                 }
@@ -696,6 +720,7 @@ fn handle_ipc(
             let _ = storage::save_catalog(&app.catalog);
             let mut payload = catalog_payload(&app.catalog, "groupChanged");
             payload["action"] = json!(action);
+            payload["urlChanged"] = json!(url_changed);
             payload["group"] = json!(if action == "deleteGroup" { LOCAL_GROUP_ID } else { group_id.as_str() });
             send_ui(&proxy, payload);
         }

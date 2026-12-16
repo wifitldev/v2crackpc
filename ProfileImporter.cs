@@ -115,7 +115,7 @@ internal sealed class ProfileImporter
         return group;
     }
 
-    public string ManageGroup(string action,string id,string name,string profileId)
+    public string ManageGroup(string action,string id,string name,string profileId,string input = null)
     {
         if (action == "createGroup")
         {
@@ -131,6 +131,14 @@ internal sealed class ProfileImporter
             profile.Pinned = !profile.Pinned;
             SaveCatalog();
             return id;
+        }
+        if (action == "renameProfile")
+        {
+            var profile = profiles.FirstOrDefault(p => p.Id == profileId);
+            if (profile == null) throw new InvalidOperationException("Конфиг не найден.");
+            profile.Name = ValidateName(name);
+            SaveCatalog();
+            return GroupOf(profile);
         }
         if (action == "deleteRelay" || action == "deleteProfile")
         {
@@ -151,7 +159,34 @@ internal sealed class ProfileImporter
             throw new InvalidOperationException("Профиль не найден.");
         switch (action)
         {
-            case "renameGroup": selected.Name = ValidateName(name); break;
+            case "renameGroup":
+                selected.Name = ValidateName(name);
+                if (!string.IsNullOrWhiteSpace(input))
+                {
+                    if (selected.Url == null)
+                        throw new InvalidOperationException("У этого профиля нет URL подписки.");
+                    Uri parsedUrl;
+                    string candidate = input.Trim();
+                    if (!Uri.TryCreate(candidate, UriKind.Absolute, out parsedUrl) ||
+                        parsedUrl.Scheme != "https" || parsedUrl.UserInfo.Length != 0)
+                        throw new InvalidOperationException("Для подписки нужен действительный HTTPS-URL без логина в адресе.");
+                    string nextUrl = parsedUrl.AbsoluteUri;
+                    if (nextUrl == CommunityUrl)
+                        throw new InvalidOperationException("Этот URL уже используется встроенным профилем Community.");
+                    if (groups.Any(g => g.Id != selected.Id && string.Equals(g.Url, nextUrl, StringComparison.Ordinal)))
+                        throw new InvalidOperationException("Подписка с таким URL уже существует.");
+                    string oldUrl = selected.Url;
+                    selected.Url = nextUrl;
+                    foreach (var profile in profiles)
+                    {
+                        if (profile.Subscription == oldUrl || GroupOf(profile) == selected.Id)
+                        {
+                            profile.Subscription = nextUrl;
+                            profile.GroupId = selected.Id;
+                        }
+                    }
+                }
+                break;
             case "pinGroup": selected.Pinned = !selected.Pinned; break;
             case "deleteGroup":
                 foreach (var profile in profiles)

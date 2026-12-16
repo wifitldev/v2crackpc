@@ -388,6 +388,7 @@
         <div class="profile-toolbar">
           <span class="copy"><strong data-group-title></strong><span class="label" data-group-domain></span><span class="label" data-group-sub-info hidden></span></span>
           <button type="button" class="ping-all cursor-interaction" data-ping-group>Пинг всех</button>
+          <button type="button" data-group-action="renameGroup" aria-label="Изменить профиль" title="Изменить профиль" hidden><i data-lucide="pencil" aria-hidden="true"></i></button>
           <button type="button" data-group-action="refreshGroup" aria-label="Обновить подписку" title="Обновить подписку"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
         </div>
         <div class="profile-filters">
@@ -565,11 +566,12 @@
   </div>
   <div class="group-menu" data-group-menu role="menu" aria-label="Действия с профилем" hidden>
     <button type="button" role="menuitem" data-menu-action="pinProfile" hidden><i data-lucide="pin" aria-hidden="true"></i><span>Закрепить</span></button>
+    <button type="button" role="menuitem" data-menu-action="renameProfile" hidden><i data-lucide="pencil" aria-hidden="true"></i><span>Переименовать</span></button>
     <button type="button" role="menuitem" data-menu-action="copyProfile" hidden><i data-lucide="copy" aria-hidden="true"></i><span>Копировать ссылку</span></button>
     <button type="button" role="menuitem" data-menu-action="qrProfile" hidden><i data-lucide="qr-code" aria-hidden="true"></i><span>QR-код</span></button>
     <button type="button" role="menuitem" data-menu-action="deleteProfile" hidden><i data-lucide="trash-2" aria-hidden="true"></i><span>Удалить конфиг</span></button>
     <button type="button" role="menuitem" data-menu-action="pinGroup"><i data-lucide="pin" aria-hidden="true"></i><span>Закрепить</span></button>
-    <button type="button" role="menuitem" data-menu-action="renameGroup"><i data-lucide="pencil" aria-hidden="true"></i>Переименовать</button>
+    <button type="button" role="menuitem" data-menu-action="renameGroup"><i data-lucide="pencil" aria-hidden="true"></i>Изменить</button>
     <button type="button" role="menuitem" data-menu-action="deleteGroup"><i data-lucide="trash-2" aria-hidden="true"></i>Удалить профиль</button>
   </div>
   <dialog class="group-dialog" data-group-dialog aria-labelledby="relay-dialog-title">
@@ -1447,8 +1449,8 @@
   });
 
   function formatBytes(bytes) {
-    const sizes = [[1e9,"ГБ"],[1e6,"МБ"],[1e3,"КБ"],[1,"Б"]];
-    const [scale, label] = sizes.find(([size]) => bytes >= size) || sizes[3];
+    const sizes = [[1099511627776,"ТБ"],[1073741824,"ГБ"],[1048576,"МБ"],[1024,"КБ"],[1,"Б"]];
+    const [scale, label] = sizes.find(([size]) => bytes >= size) || sizes[4];
     return number.format(bytes/scale) + " " + t(label);
   }
 
@@ -1472,6 +1474,16 @@
       const date = new Date(group.Expire * 1000);
       if (!Number.isNaN(date.getTime()))
         parts.push((language === "ru" ? "до " : "") + date.toLocaleDateString(language));
+    }
+    if (group.LastUpdatedUtc) {
+      const updated = new Date(group.LastUpdatedUtc);
+      if (!Number.isNaN(updated.getTime())) {
+        const dd = String(updated.getDate()).padStart(2, "0");
+        const mm = String(updated.getMonth() + 1).padStart(2, "0");
+        const hh = String(updated.getHours()).padStart(2, "0");
+        const mi = String(updated.getMinutes()).padStart(2, "0");
+        parts.push((language === "ru" ? "обн. " : "upd. ") + dd + "." + mm + " " + hh + ":" + mi);
+      }
     }
     return parts.join(" · ");
   }
@@ -1561,6 +1573,9 @@
     const subInfo = formatSubscriptionInfo(group);
     subInfoLabel.textContent = subInfo;
     subInfoLabel.hidden = !subInfo;
+    const editBtn = one('[data-group-action="renameGroup"]');
+    editBtn.hidden = !group || group.Kind === "local" || Boolean(group.Locked);
+    editBtn.disabled = !bridge || importing;
     const refresh = one('[data-group-action="refreshGroup"]');
     refresh.hidden = group?.Kind !== "subscription";
     refresh.disabled = !bridge || importing;
@@ -1915,6 +1930,12 @@
         }
         scheduleAutoUpdates(true);
       }
+      if (data.type === "groupChanged" && data.urlChanged && !importing && bridge) {
+        importing = true;
+        importMessage.textContent = "Обновляем подписку…";
+        send("refreshGroup", null, state.profile, data.group);
+        render();
+      }
     }
     if (data.type === "imported") {
       const wasAuto = autoUpdateActive;
@@ -2021,16 +2042,19 @@
   all("[data-action]").forEach((button) => button.addEventListener("click", () => send(button.dataset.action)));
   function showDialogFields() {
     const adding = dialogAction === "add";
+    const editingSub = dialogAction === "renameGroup" && currentGroup()?.Kind === "subscription";
     const kind = dialogKind.value;
     one("[data-dialog-kind]").hidden = !adding;
-    one("[data-dialog-name]").hidden = !((adding && kind !== "config") || dialogAction === "renameGroup");
-    one("[data-dialog-input]").hidden = !(adding && kind !== "group");
+    one("[data-dialog-name]").hidden = !((adding && kind !== "config") || dialogAction === "renameGroup" || dialogAction === "renameProfile");
+    one("[data-dialog-input]").hidden = !((adding && kind !== "group") || editingSub);
     one("[data-dialog-file]").hidden = !(adding && kind === "config");
     one("[data-dialog-target]").hidden = dialogAction !== "moveProfile";
-    dialogName.required = dialogAction === "renameGroup" || adding && kind === "group";
+    dialogName.required = dialogAction === "renameGroup" || dialogAction === "renameProfile" || adding && kind === "group";
     importInput.required = adding && kind !== "group";
-    one("[data-dialog-input-label]").textContent = kind === "subscription" ? "Ссылка на подписку" : "Ссылка на сервер или JSON";
-    dialogSubmit.textContent = {add:kind === "group" ? "Создать" : "Добавить",renameGroup:"Сохранить",
+    importInput.placeholder = editingSub ? "Оставь пустым, чтобы не менять URL" : "";
+    one("[data-dialog-input-label]").textContent = editingSub ? "Новый URL подписки (необязательно)"
+      : kind === "subscription" ? "Ссылка на подписку" : "Ссылка на сервер или JSON";
+    dialogSubmit.textContent = {add:kind === "group" ? "Создать" : "Добавить",renameGroup:"Сохранить",renameProfile:"Сохранить",
       moveProfile:"Переместить",deleteGroup:"Удалить",deleteProfile:"Удалить"}[dialogAction];
     dialogSubmit.dataset.danger = String(dialogAction === "deleteGroup" || dialogAction === "deleteProfile");
   }
@@ -2040,10 +2064,14 @@
     movingProfile = profile;
     groupForm.reset();
     dialogSubmit.disabled = false;
-    one("#relay-dialog-title").textContent = {add:"Добавить",renameGroup:"Переименовать профиль",
+    one("#relay-dialog-title").textContent = {add:"Добавить",renameGroup:"Изменить профиль",renameProfile:"Переименовать конфиг",
       moveProfile:"Переместить конфиг",deleteGroup:"Удалить профиль",deleteProfile:"Удалить конфиг"}[action];
     dialogMessage.textContent = "";
     if (action === "renameGroup") dialogName.value = currentGroup().Name;
+    if (action === "renameProfile") {
+      const target = imported.find((entry) => entry.Id === profile);
+      dialogName.value = target?.Name || target?.displayName || "";
+    }
     if (action === "deleteGroup") dialogMessage.textContent = "Конфиги из «" + currentGroup().Name + "» перейдут в «Одиночные конфиги».";
     if (action === "deleteProfile") {
       const target = imported.find((entry) => entry.Id === profile);
@@ -2177,7 +2205,22 @@
       send("import",input,state.profile,state.group,dialogName.value.trim());
     } else {
       const action = dialogAction === "add" ? "createGroup" : dialogAction;
-      send(action,null,movingProfile,action === "moveProfile" ? dialogTarget.value : state.group,dialogName.value.trim());
+      let nextUrl = null;
+      if (action === "renameGroup" && currentGroup()?.Kind === "subscription") {
+        const rawUrl = importInput.value.trim();
+        if (rawUrl) {
+          try {
+            if (/\s/.test(rawUrl)) throw new Error();
+            const parsed = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl);
+            if (parsed.protocol !== "https:" || parsed.username || parsed.password) throw new Error();
+            nextUrl = parsed.href;
+          } catch {
+            dialogMessage.textContent = "Введи действительную HTTPS-ссылку на подписку.";
+            return;
+          }
+        }
+      }
+      send(action,nextUrl,movingProfile,action === "moveProfile" ? dialogTarget.value : state.group,dialogName.value.trim());
     }
     dialogSubmit.disabled = true;
     render();
@@ -2231,7 +2274,7 @@
     contextProfile = id;
     for (const item of groupMenu.querySelectorAll("[data-menu-action]")) {
       const a = item.dataset.menuAction;
-      item.hidden = !(a === "pinProfile" || a === "copyProfile" || a === "qrProfile" || (a === "deleteProfile" && profile.CanDelete));
+      item.hidden = !(a === "pinProfile" || a === "renameProfile" || a === "copyProfile" || a === "qrProfile" || (a === "deleteProfile" && profile.CanDelete));
     }
     groupMenu.querySelector('[data-menu-action="pinProfile"] span').textContent = profile.Pinned ? "Открепить" : "Закрепить";
     showContextMenu(x,y);
@@ -2270,6 +2313,7 @@
     const action = item.dataset.menuAction;
     closeGroupMenu();
     if (action === "pinProfile") send(action,null,profile,id);
+    else if (action === "renameProfile") openGroupDialog("renameProfile",profile);
     else if (action === "copyProfile") send("exportProfile","copy",profile,id);
     else if (action === "qrProfile") send("exportProfile","qr",profile,id);
     else if (action === "deleteProfile") openGroupDialog("deleteProfile",profile);
@@ -2300,6 +2344,10 @@
     const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     groupTabs.scrollBy({left:Number(button.dataset.scrollGroups)*Math.max(120,groupTabs.clientWidth*.65),behavior});
   }));
+  one('[data-group-action="renameGroup"]').addEventListener("click",() => {
+    if (!bridge || importing) return;
+    openGroupDialog("renameGroup");
+  });
   one('[data-group-action="refreshGroup"]').addEventListener("click",() => {
     if (!bridge || importing) return;
     importing = true;

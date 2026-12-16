@@ -24,11 +24,11 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("wifitldev")]
 [assembly: AssemblyVersion("1.0.0.3")]
 [assembly: AssemblyFileVersion("1.0.0.3")]
-[assembly: AssemblyInformationalVersion("1.0.0-beta.6")]
+[assembly: AssemblyInformationalVersion("1.0.0-beta.7")]
 
 internal sealed class V2CrackPC : Form
 {
-    internal const string AppVersion = "1.0.0-beta.6";
+    internal const string AppVersion = "1.0.0-beta.7";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "v2crackPC";
     private static readonly string[] AllowedExternalUrls =
@@ -256,6 +256,7 @@ internal sealed class V2CrackPC : Form
                     return;
                 case "createGroup":
                 case "renameGroup":
+                case "renameProfile":
                 case "pinGroup":
                 case "deleteGroup":
                 case "moveProfile":
@@ -264,8 +265,9 @@ internal sealed class V2CrackPC : Form
                 case "deleteProfile":
                     try
                     {
-                        string group = profiles.ManageGroup(request.action,request.group,request.name,request.profile);
-                        Send(new { type = "groupChanged", action = request.action, group, profiles = profiles.List(), groups = profiles.ListGroups() });
+                        string group = profiles.ManageGroup(request.action,request.group,request.name,request.profile,request.input);
+                        bool urlChanged = request.action == "renameGroup" && !string.IsNullOrWhiteSpace(request.input);
+                        Send(new { type = "groupChanged", action = request.action, group, urlChanged, profiles = profiles.List(), groups = profiles.ListGroups() });
                     }
                     catch (Exception error) { Send(new { type = "groupError", error = error.Message }); }
                     return;
