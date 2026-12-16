@@ -23,6 +23,7 @@ pub fn find_xray_bin() -> Option<PathBuf> {
     candidates.into_iter().find(|p| p.is_file())
 }
 
+#[allow(dead_code)]
 pub fn xray_version() -> Option<String> {
     let bin = find_xray_bin()?;
     let out = Command::new(bin).arg("version").output().ok()?;

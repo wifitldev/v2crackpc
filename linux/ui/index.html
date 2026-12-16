@@ -527,6 +527,17 @@
             </div>
             <button type="button" class="settings-action-btn cursor-interaction" data-open-routing>Настроить</button>
           </div>
+          <div class="settings-row">
+            <div class="line-copy">
+              <strong>Резервная копия</strong>
+              <span class="label" data-backup-status>Настройки и правила маршрутизации (JSON)</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="settings-action-btn cursor-interaction" data-export-settings>Экспорт</button>
+              <button type="button" class="settings-action-btn cursor-interaction" data-import-settings>Импорт</button>
+              <input type="file" accept=".json,application/json" data-import-settings-file hidden>
+            </div>
+          </div>
           <details class="settings-row appearance-fold">
             <summary class="cursor-interaction">Поддержка протоколов</summary>
             <p><strong>Подключение доступно:</strong> VLESS, VMess, Trojan, Shadowsocks, WireGuard и Hysteria 2 (включая mport и pinSHA256). Поддерживаются TLS-параметры pcs/vcn, gRPC multiMode и XHTTP extra. MASQUE можно добавить в формате JSON Xray.</p>
@@ -774,7 +785,24 @@
     "Telegram и Android":["Telegram & Android","Telegram 与 Android"],
     "Выбрать сервер":["Select server","选择服务器"],
     "Проверить обновления":["Check for updates","检查更新"],
-    "Открыть релиз":["Open release","打开发布页"]
+    "Открыть релиз":["Open release","打开发布页"],
+    "Настроить":["Configure","配置"],
+    "Программы":["Apps","应用"],
+    "Домены и IP":["Domains & IP","域名与 IP"],
+    "Программы (.exe / Linux), домены и IP":["Apps (.exe / Linux), domains & IP","应用、域名与 IP"],
+    "Запущенные программы":["Running apps","正在运行的应用"],
+    "Обновить список":["Refresh list","刷新列表"],
+    "Изменить":["Edit","编辑"],
+    "Изменить профиль":["Edit profile","编辑配置"],
+    "Переименовать конфиг":["Rename config","重命名节点"],
+    "Новый URL подписки (необязательно)":["New subscription URL (optional)","新订阅链接（可选）"],
+    "Оставь пустым, чтобы не менять URL":["Leave empty to keep current URL","留空则不更改链接"],
+    "Резервная копия":["Backup","备份"],
+    "Настройки и правила маршрутизации (JSON)":["Settings & routing rules (JSON)","设置与路由规则 (JSON)"],
+    "Экспорт":["Export","导出"],
+    "Импорт":["Import","导入"],
+    "ТБ":["TB","TB"],
+    "Готово":["Done","完成"]
   };
   const commonLabels = "Язык интерфейса|Главная|Профили|Настройки|Логи|Прокси|Системный прокси|Туннель (TUN)|Отключён|Подключаем…|Подключён|Отключаем…|Подключить|Отменить|Отключить|Подожди…|Сервер|Конфигурация|Ядро|Пинг|Пинг всех|Маршрутизация|Доменная стратегия|Выйти|Открыть v2crackPC|Отключение…|Добавить|Сохранить|Очистить|Скопировать".split("|");
   const commonTranslations = {
@@ -2010,6 +2038,10 @@
       if (data.core !== state.core || data.mode !== state.mode) return;
       state.config = data.config || "";
     }
+    if (data.type === "systemResume") {
+      if (state.status === "online" && state.profile) connect();
+      return;
+    }
     if (data.type === "error") state.error = data.error || "";
     if (data.type === "status") {
       if (state.status === "stopping" && data.state !== "offline") return;
@@ -2087,6 +2119,66 @@
   one("[data-add-group]").addEventListener("click",() => openGroupDialog("add"));
   one("[data-paste-import]").addEventListener("click",() => { if (bridge && !importing) send("readClipboard","quick"); });
   one("[data-dialog-paste]").addEventListener("click",() => { if (bridge) send("readClipboard","dialog"); });
+  one("[data-export-settings]").addEventListener("click", () => {
+    const payload = {
+      format: "v2crackPC-settings-v1",
+      exportedAt: new Date().toISOString(),
+      language,
+      mode: state.mode,
+      proxyPort: state.proxyPort,
+      pingMethod: state.pingMethod,
+      fingerprint: state.fingerprint,
+      autoConnect: state.autoConnect,
+      autoUpdate: state.autoUpdate,
+      theme: state.theme,
+      colors: state.colors,
+      panelOpacity: state.panelOpacity,
+      routing: state.routing
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "v2crackPC-settings.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    const st = one("[data-backup-status]");
+    if (st) st.textContent = language === "ru" ? "Настройки экспортированы." : "Settings exported.";
+  });
+  const importSettingsFile = one("[data-import-settings-file]");
+  one("[data-import-settings]").addEventListener("click", () => { importSettingsFile.value = ""; importSettingsFile.click(); });
+  importSettingsFile.addEventListener("change", () => {
+    const file = importSettingsFile.files?.[0];
+    const st = one("[data-backup-status]");
+    if (!file) return;
+    if (file.size > 1024 * 1024) { if (st) st.textContent = "Файл слишком большой."; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ""));
+        if (!parsed || typeof parsed !== "object") throw new Error();
+        if (parsed.mode === "proxy" || parsed.mode === "tun") state.mode = parsed.mode;
+        if (Number.isInteger(parsed.proxyPort) && parsed.proxyPort >= 1024 && parsed.proxyPort <= 65535) state.proxyPort = parsed.proxyPort;
+        if (["tcp","icmp","proxy-get","proxy-head"].includes(parsed.pingMethod)) state.pingMethod = parsed.pingMethod;
+        if (["profile","firefox","chrome","edge","safari","ios","android"].includes(parsed.fingerprint)) state.fingerprint = parsed.fingerprint;
+        if (typeof parsed.autoConnect === "boolean") state.autoConnect = parsed.autoConnect;
+        if (["off","startup","6","24","provider"].includes(parsed.autoUpdate)) state.autoUpdate = parsed.autoUpdate;
+        if (typeof parsed.theme === "string") state.theme = parsed.theme;
+        if (parsed.colors && typeof parsed.colors === "object") state.colors = { ...state.colors, ...parsed.colors };
+        if (typeof parsed.panelOpacity === "number" && parsed.panelOpacity >= 20 && parsed.panelOpacity <= 100) state.panelOpacity = parsed.panelOpacity;
+        if (parsed.routing && typeof parsed.routing === "object") state.routing = { ...state.routing, ...parsed.routing };
+        save();
+        if (typeof parsed.language === "string" && parsed.language !== language) {
+          localStorage.setItem(langStorageKey, parsed.language);
+        }
+        applyTheme();
+        render();
+        if (st) st.textContent = language === "ru" ? "Настройки и маршрутизация импортированы." : "Settings and routing imported.";
+      } catch {
+        if (st) st.textContent = language === "ru" ? "Неверный JSON-файл настроек." : "Invalid settings JSON file.";
+      }
+    };
+    reader.readAsText(file);
+  });
   one("[data-check-ip]").addEventListener("click",() => {
     if (!bridge || ipChecking) return;
     ipChecking = true;

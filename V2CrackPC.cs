@@ -24,11 +24,11 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("wifitldev")]
 [assembly: AssemblyVersion("1.0.0.3")]
 [assembly: AssemblyFileVersion("1.0.0.3")]
-[assembly: AssemblyInformationalVersion("1.0.0-beta.7")]
+[assembly: AssemblyInformationalVersion("1.0.0-beta.8")]
 
 internal sealed class V2CrackPC : Form
 {
-    internal const string AppVersion = "1.0.0-beta.7";
+    internal const string AppVersion = "1.0.0-beta.8";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "v2crackPC";
     private static readonly string[] AllowedExternalUrls =
@@ -60,6 +60,8 @@ internal sealed class V2CrackPC : Form
     private readonly ToolStripMenuItem trayConnection = new ToolStripMenuItem("Подключить") { Enabled = false };
     private bool exitRequested;
     private bool closingWait;
+    private bool isOnlineUi;
+    private bool wasOnlineBeforeSleep;
 
     private V2CrackPC(bool startMinimized, bool waitForRelaunch)
     {
@@ -88,6 +90,7 @@ internal sealed class V2CrackPC : Form
             ShowInTaskbar = false;
         }
         Controls.Add(webView);
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
         Shown += Initialize;
     }
 
@@ -215,6 +218,7 @@ internal sealed class V2CrackPC : Form
                         trayConnection.Text = labels[request.input == "offline" ? 2 : request.input == "stopping" ? 4 : 3];
                     }
                     trayConnection.Enabled = request.input == "offline" || request.input == "pending" || request.input == "online";
+                    isOnlineUi = request.input == "online" || request.input == "pending";
                     tray.Icon = request.input == "online" ? trayOnlineIcon
                         : request.input == "pending" || request.input == "stopping" ? trayPendingIcon : trayOfflineIcon;
                     return;
@@ -478,6 +482,7 @@ internal sealed class V2CrackPC : Form
 
     protected override void OnFormClosed(FormClosedEventArgs args)
     {
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         if (showWaitHandle != null) { showWaitHandle.Unregister(null); showWaitHandle = null; }
         if (showEvent != null) { showEvent.Dispose(); showEvent = null; }
         tray.Dispose();
@@ -498,6 +503,72 @@ internal sealed class V2CrackPC : Form
             try { tray.ShowBalloonTip(2500, "v2crackPC", "Приложение свёрнуто в трей. Нажми на значок, чтобы открыть окно.", ToolTipIcon.Info); }
             catch {}
         }
+    }
+
+    private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Suspend)
+        {
+            wasOnlineBeforeSleep = isOnlineUi || (connection != null && connection.Busy);
+        }
+        else if (e.Mode == PowerModes.Resume && (wasOnlineBeforeSleep || isOnlineUi))
+        {
+            wasOnlineBeforeSleep = false;
+            if (IsDisposed || !IsHandleCreated) return;
+            try
+            {
+                BeginInvoke((Action)(async () =>
+                {
+                    if (IsDisposed) return;
+                    Send(new { type = "log", message = "Windows resumed from sleep: reconnecting active VPN session..." });
+                    await Task.Delay(2500);
+                    if (!IsDisposed && isOnlineUi) Send(new { type = "systemResume" });
+                }));
+            }
+            catch {}
+        }
+    }
+
+    private static int CompareSemVer(string a, string b)
+    {
+        var pa = (a ?? "").Trim().TrimStart('v', 'V').Split(new[] { '-' }, 2);
+        var pb = (b ?? "").Trim().TrimStart('v', 'V').Split(new[] { '-' }, 2);
+        var va = pa[0].Split('.');
+        var vb = pb[0].Split('.');
+        int max = Math.Max(va.Length, vb.Length);
+        for (int i = 0; i < max; i++)
+        {
+            int na = 0, nb = 0;
+            if (i < va.Length) int.TryParse(va[i], out na);
+            if (i < vb.Length) int.TryParse(vb[i], out nb);
+            if (na != nb) return na.CompareTo(nb);
+        }
+        bool hasPreA = pa.Length > 1 && pa[1].Length > 0;
+        bool hasPreB = pb.Length > 1 && pb[1].Length > 0;
+        if (!hasPreA && !hasPreB) return 0;
+        if (!hasPreA) return 1;
+        if (!hasPreB) return -1;
+        var preA = pa[1].Split('.');
+        var preB = pb[1].Split('.');
+        int pmax = Math.Max(preA.Length, preB.Length);
+        for (int i = 0; i < pmax; i++)
+        {
+            if (i >= preA.Length) return -1;
+            if (i >= preB.Length) return 1;
+            int na, nb;
+            bool isNumA = int.TryParse(preA[i], out na);
+            bool isNumB = int.TryParse(preB[i], out nb);
+            if (isNumA && isNumB)
+            {
+                if (na != nb) return na.CompareTo(nb);
+            }
+            else
+            {
+                int cmp = string.Compare(preA[i], preB[i], StringComparison.OrdinalIgnoreCase);
+                if (cmp != 0) return cmp;
+            }
+        }
+        return 0;
     }
 
     private void RestoreWindow()
@@ -554,13 +625,13 @@ internal sealed class V2CrackPC : Form
         string url = data != null && data.TryGetValue("html_url", out rawUrl) ? Convert.ToString(rawUrl).Trim() : "";
         if (tag.Length == 0) return new UpdateInfo { UpToDate = true, NoReleases = true };
         string normalizedTag = tag.TrimStart('v', 'V');
-        bool same = string.Equals(normalizedTag, AppVersion, StringComparison.OrdinalIgnoreCase);
+        bool hasUpdate = CompareSemVer(normalizedTag, AppVersion) > 0;
         bool validUrl = url.StartsWith("https://github.com/wifitldev/v2crackpc/", StringComparison.OrdinalIgnoreCase);
         return new UpdateInfo
         {
             Latest = tag,
-            HasUpdate = !same,
-            UpToDate = same,
+            HasUpdate = hasUpdate,
+            UpToDate = !hasUpdate,
             Url = validUrl ? url : "https://github.com/wifitldev/v2crackpc/releases"
         };
     }

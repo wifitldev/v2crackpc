@@ -23,7 +23,56 @@ use models::{
     LOCAL_GROUP_ID,
 };
 
-const APP_VERSION: &str = "1.0.0-beta.7";
+const APP_VERSION: &str = "1.0.0-beta.8";
+
+fn compare_semver(a: &str, b: &str) -> std::cmp::Ordering {
+    fn split(s: &str) -> (&str, Option<&str>) {
+        let trimmed = s.trim().trim_start_matches(['v', 'V']);
+        match trimmed.split_once('-') {
+            Some((core, pre)) => (core, Some(pre)),
+            None => (trimmed, None),
+        }
+    }
+    let (ca, pa) = split(a);
+    let (cb, pb) = split(b);
+    let va: Vec<u64> = ca.split('.').map(|x| x.parse().unwrap_or(0)).collect();
+    let vb: Vec<u64> = cb.split('.').map(|x| x.parse().unwrap_or(0)).collect();
+    let max = va.len().max(vb.len());
+    for i in 0..max {
+        let na = *va.get(i).unwrap_or(&0);
+        let nb = *vb.get(i).unwrap_or(&0);
+        if na != nb {
+            return na.cmp(&nb);
+        }
+    }
+    match (pa, pb) {
+        (None, None) => std::cmp::Ordering::Equal,
+        (None, Some(_)) => std::cmp::Ordering::Greater,
+        (Some(_), None) => std::cmp::Ordering::Less,
+        (Some(sa), Some(sb)) => {
+            let p1: Vec<&str> = sa.split('.').collect();
+            let p2: Vec<&str> = sb.split('.').collect();
+            let pmax = p1.len().max(p2.len());
+            for i in 0..pmax {
+                match (p1.get(i), p2.get(i)) {
+                    (None, Some(_)) => return std::cmp::Ordering::Less,
+                    (Some(_), None) => return std::cmp::Ordering::Greater,
+                    (Some(x), Some(y)) => {
+                        let ord = match (x.parse::<u64>(), y.parse::<u64>()) {
+                            (Ok(nx), Ok(ny)) => nx.cmp(&ny),
+                            _ => x.to_ascii_lowercase().cmp(&y.to_ascii_lowercase()),
+                        };
+                        if ord != std::cmp::Ordering::Equal {
+                            return ord;
+                        }
+                    }
+                    (None, None) => {}
+                }
+            }
+            std::cmp::Ordering::Equal
+        }
+    }
+}
 const INDEX_HTML: &[u8] = include_bytes!("../ui/index.html");
 const LUCIDE_JS: &[u8] = include_bytes!("../ui/lucide.min.js");
 const QR_JS: &[u8] = include_bytes!("../ui/qr.js");
@@ -996,7 +1045,7 @@ fn handle_ipc(
                                 .unwrap_or("")
                                 .trim_start_matches('v')
                                 .to_string();
-                            let has_update = !tag.is_empty() && tag != APP_VERSION;
+                            let has_update = !tag.is_empty() && compare_semver(&tag, APP_VERSION) == std::cmp::Ordering::Greater;
                             send_ui(
                                 &proxy_c,
                                 json!({

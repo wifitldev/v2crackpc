@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use serde::{Deserialize, Serialize};
 
 pub const COMMUNITY_GROUP_ID: &str = "community";
