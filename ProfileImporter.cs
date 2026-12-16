@@ -317,7 +317,7 @@ internal sealed class ProfileImporter
             if (url.Scheme != "https" || url.UserInfo.Length != 0)
                 throw new InvalidOperationException("Для загрузки подписки нужен URL HTTPS без логина в адресе.");
             subscription = url.AbsoluteUri;
-            if (trace != null) trace("Subscription: download started · User-Agent Happ/4.10.1.");
+            if (trace != null) trace("Subscription: download started · User-Agent Happ/4.13.0.");
             fetched = await Download(url,trace);
             body = fetched.Body;
             if (trace != null) trace("Subscription: response received · " + Encoding.UTF8.GetByteCount(body) + " bytes.");
@@ -969,8 +969,10 @@ internal sealed class ProfileImporter
             var request = (HttpWebRequest)WebRequest.Create(current);
             request.AllowAutoRedirect = false;
             request.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
-            request.UserAgent = "Happ/4.10.1";
+            request.UserAgent = "Happ/4.13.0";
             request.Headers["x-hwid"] = "8f42b9a1c3d7e056";
+            request.Headers["x-device-os"] = "Android";
+            request.Headers["x-ver-os"] = "13";
             request.Headers["x-device-model"] = "KG5n";
             Uri nextLocation = null;
             var download = Task.Run(async () =>

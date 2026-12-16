@@ -23,7 +23,7 @@ use models::{
     LOCAL_GROUP_ID,
 };
 
-const APP_VERSION: &str = "1.0.0-beta.5";
+const APP_VERSION: &str = "1.0.0-beta.6";
 const INDEX_HTML: &[u8] = include_bytes!("../ui/index.html");
 const LUCIDE_JS: &[u8] = include_bytes!("../ui/lucide.min.js");
 const QR_JS: &[u8] = include_bytes!("../ui/qr.js");

@@ -50,7 +50,7 @@ fn parse_headers(headers: &HeaderMap) -> SubMeta {
 pub async fn fetch_subscription(url: &str, send_hwid: bool) -> Result<(String, SubMeta), String> {
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(15))
-        .user_agent("Happ/4.10.1")
+        .user_agent("Happ/4.13.0")
         .build()
         .map_err(|e| e.to_string())?;
 
@@ -58,6 +58,8 @@ pub async fn fetch_subscription(url: &str, send_hwid: bool) -> Result<(String, S
     if send_hwid {
         req = req
             .header("x-hwid", "8f42b9a1c3d7e056")
+            .header("x-device-os", "Android")
+            .header("x-ver-os", "13")
             .header("x-device-model", "KG5n");
     }
 
