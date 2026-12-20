@@ -24,11 +24,11 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("wifitldev")]
 [assembly: AssemblyVersion("1.0.0.3")]
 [assembly: AssemblyFileVersion("1.0.0.3")]
-[assembly: AssemblyInformationalVersion("1.0.0-beta.8")]
+[assembly: AssemblyInformationalVersion("1.0.0-beta.9")]
 
 internal sealed class V2CrackPC : Form
 {
-    internal const string AppVersion = "1.0.0-beta.8";
+    internal const string AppVersion = "1.0.0-beta.9";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "v2crackPC";
     private static readonly string[] AllowedExternalUrls =
@@ -513,6 +513,7 @@ internal sealed class V2CrackPC : Form
         }
         else if (e.Mode == PowerModes.Resume && (wasOnlineBeforeSleep || isOnlineUi))
         {
+            bool shouldReconnect = wasOnlineBeforeSleep || isOnlineUi;
             wasOnlineBeforeSleep = false;
             if (IsDisposed || !IsHandleCreated) return;
             try
@@ -522,7 +523,7 @@ internal sealed class V2CrackPC : Form
                     if (IsDisposed) return;
                     Send(new { type = "log", message = "Windows resumed from sleep: reconnecting active VPN session..." });
                     await Task.Delay(2500);
-                    if (!IsDisposed && isOnlineUi) Send(new { type = "systemResume" });
+                    if (!IsDisposed && (shouldReconnect || isOnlineUi)) Send(new { type = "systemResume" });
                 }));
             }
             catch {}

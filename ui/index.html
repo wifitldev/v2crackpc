@@ -429,6 +429,8 @@
             <option value="fr">Français</option>
             <option value="de">Deutsch</option>
             <option value="ja">日本語</option>
+            <option value="lol">LOLCAT (Kingdom of Cats)</option>
+            <option value="lol-RU">LOLCAT RU (Мяуландия)</option>
           </select>
         </div>
         <div class="list">
@@ -816,8 +818,60 @@
   };
   for (const locale of Object.keys(commonTranslations))
     commonTranslations[locale] = commonTranslations[locale].split("|");
+  const lolTranslations = {
+    lol: {
+      "Язык интерфейса":"HOOMAN LANG","Главная":"HOEM","Профили":"SERVURZ","Настройки":"SETTINZ","Логи":"LOGZ",
+      "Прокси":"PROXEE","Системный прокси":"SYSTUM PROXEE","Туннель (TUN)":"TUNNELZ (TUN)",
+      "Отключён":"IZ OFF","Подключаем…":"CONNECKTIN…","Подключён":"IZ ONLINZ","Отключаем…":"DISCONNECKTIN…",
+      "Подключить":"CONNECKT","Отменить":"NOPE","Отключить":"DISCONNECKT","Подожди…":"WAITZ…",
+      "Трафик идёт напрямую":"NO TUNNELZ, DIRECTZ","Этот ПК":"DIS COMPY","Телефон":"DIS FONE","Сервер":"SERVUR",
+      "Конфигурация":"KONFIGZ","Выбрать сервер":"PICK SERVUR","Ядро":"KORR","Проверить IP":"CHEK MAI IP",
+      "Загрузка":"DOWNLODZ","Отдача":"UPLODZ","Всего за сеанс":"ALL TEH BYTEZ",
+      "Пинг":"PINGZ","Пинг всех":"PINGZ ALL","По пингу":"BY PINGZ","Самый быстрый":"FASTEREST",
+      "Добавить":"MOAR","Сохранить":"KEEPZ","Очистить":"WIPE ALL","Скопировать":"COPYZ","Закрыть":"SHOO","Готово":"DUNZ",
+      "Готовые темы":"PRETTY THEEMZ","Цвета интерфейса":"CULURZ","Фон приложения":"WALPAPURZ",
+      "Прозрачность интерфейса":"GHOSTY PANULZ","Режим подключения":"HOW 2 CONNECKT",
+      "Запуск и автоподключение":"AUTOZ STARTZ","Автоподключение":"AUTO-CONNECKT",
+      "Автообновление подписок":"AUTO-GET SUBZ","Маршрутизация":"ROUTINZ","Настроить":"TWEEKZ",
+      "Программы":"APPZ","Домены и IP":"DOMAINZ & IPZ","Запущенные программы":"RUNNIN APPZ","Обновить список":"REFRUSH",
+      "Напрямую":"DIRECTZ","Через VPN":"THRU VPNZ","Блокировать":"BONK!",
+      "Поддержка протоколов":"PROTOKOLZ","О программе":"ABOUT DIS CAT","Проверить обновления":"CHEK NEWZ",
+      "Резервная копия":"BACKUPZ","Экспорт":"DUMPZ","Импорт":"EATS JSON",
+      "Подробные логи":"MOAR LOGZ","Изменить":"EDITZ","Изменить профиль":"EDIT SERVURZ","Переименовать":"RENAEM",
+      "Удалить":"NOM NOM","Удалить профиль":"DELETEZ","Закрепить":"PINZ","Открепить":"UNPINZ",
+      "Подписка":"SUBSCRIPSHUN","Одиночные конфиги":"LONE CATZ","От имени администратора":"SUMMON BOSS CAT",
+      "Всего":"ALLZ","мс":"ms","Мбит/с":"Mbps","Б":"B","КБ":"KB","МБ":"MB","ГБ":"GB","ТБ":"TB",
+      "В очереди…":"WAITIN…","Тайм-аут":"DED CAT","Нет ответа":"NO MEOW","Недоступно":"NOPE"
+    },
+    "lol-RU": {
+      "Язык интерфейса":"Язык котиков","Главная":"Домик","Профили":"Сервачки","Настройки":"Крутилки","Логи":"Мяу-логи",
+      "Прокси":"Проксик","Системный прокси":"Системный проксик","Туннель (TUN)":"Туннельчик (TUN)",
+      "Отключён":"Оффнуто мяу","Подключаем…":"Втыкаем лапку…","Подключён":"В сети мурр","Отключаем…":"Выдёргиваем…",
+      "Подключить":"Подрубить","Отменить":"Отмена мяу","Отключить":"Вырубить","Подожди…":"Погодь…",
+      "Трафик идёт напрямую":"Инет без шапочки","Этот ПК":"Этот компуктер","Телефон":"Эта мобилка","Сервер":"Сервачок",
+      "Конфигурация":"Конфижик","Выбрать сервер":"Ткнуть сервак","Ядро":"Ядрышко","Проверить IP":"Чекнуть айпишник",
+      "Загрузка":"Качается","Отдача":"Улетает","Всего за сеанс":"Накапало байтов",
+      "Пинг":"Пинга","Пинг всех":"Пингануть всё","По пингу":"По пинге","Самый быстрый":"Шустрейший",
+      "Добавить":"Накинуть","Сохранить":"Засейвить","Очистить":"Снести всё","Скопировать":"Стырить","Закрыть":"Свалить","Готово":"Заебись",
+      "Готовые темы":"Красивые темки","Цвета интерфейса":"Цветастики","Фон приложения":"Обоины",
+      "Прозрачность интерфейса":"Призрачность панелек","Режим подключения":"Как втыкаться",
+      "Запуск и автоподключение":"Автостарт мяу","Автоподключение":"Самоподруб",
+      "Автообновление подписок":"Самообнова подписок","Маршрутизация":"Куда слать трафик","Настроить":"Покрутить",
+      "Программы":"Прожки","Домены и IP":"Домены и айпишники","Запущенные программы":"Чё запущено","Обновить список":"Обновить мяу",
+      "Напрямую":"Напрямки","Через VPN":"Через ВПНчик","Блокировать":"В бан нахуй",
+      "Поддержка протоколов":"Чё умеет","О программе":"Про этого кота","Проверить обновления":"Чекнуть обнову",
+      "Резервная копия":"Бэкапчик","Экспорт":"Выгрузить","Импорт":"Загрузить",
+      "Подробные логи":"Душные логи","Изменить":"Поправить","Изменить профиль":"Поправить сервачки","Переименовать":"Переназвать",
+      "Удалить":"Снести","Удалить профиль":"Снести профиль","Закрепить":"Прибить гвоздём","Открепить":"Отлепить",
+      "Подписка":"Подписочка","Одиночные конфиги":"Одинокие котики","От имени администратора":"Позвать главного кота",
+      "Всего":"Всего мяу","мс":"мс","Мбит/с":"Мбит/с","Б":"Б","КБ":"КБ","МБ":"МБ","ГБ":"ГБ","ТБ":"ТБ",
+      "В очереди…":"В очереди мяу…","Тайм-аут":"Уснул","Нет ответа":"Молчит","Недоступно":"Не фурычит"
+    }
+  };
+  const intlLocale = () => language === "lol" ? "en" : language === "lol-RU" ? "ru" : language;
   function t(value) {
     if (language === "ru") return value;
+    if (lolTranslations[language]?.[value]) return lolTranslations[language][value];
     return commonTranslations[language]?.[commonLabels.indexOf(value)] ||
       translations[value]?.[language === "zh-CN" ? 1 : 0] || value;
   }
@@ -841,7 +895,7 @@
     language = languageSelect.value;
     try { localStorage.setItem("relay-language",language); } catch {}
     translateStaticLabels();
-    number = new Intl.NumberFormat(language,{maximumFractionDigits:2});
+    number = new Intl.NumberFormat(intlLocale(),{maximumFractionDigits:2});
     renderRoutingCountries();
     renderAccents();
     renderGroups();
@@ -875,7 +929,7 @@
   const trafficReceived = one("[data-received]");
   const trafficSent = one("[data-sent]");
   const trafficTotal = one("[data-traffic-total]");
-  let number = new Intl.NumberFormat(language,{maximumFractionDigits:2});
+  let number = new Intl.NumberFormat(intlLocale(),{maximumFractionDigits:2});
   let latestTraffic = null;
   const dialog = one("[data-group-dialog]");
   const groupForm = one("[data-group-form]");
@@ -1198,7 +1252,7 @@
   const countryCodes = (routingCountry.dataset.codes || "CN IR RU").split(" ");
   function renderRoutingCountries() {
     const selected = routingCountry.value || "RU";
-    const labels = new Intl.DisplayNames([language],{type:"region",fallback:"none"});
+    const labels = new Intl.DisplayNames([intlLocale()],{type:"region",fallback:"none"});
     const countries = countryCodes.map(code => [code,labels.of(code) || code]);
     countries.sort((a,b) => a[1].localeCompare(b[1],language));
     routingCountry.replaceChildren(...countries.map(([code,name]) => new Option(name,code)));
@@ -1501,7 +1555,7 @@
     if (group.Expire > 0) {
       const date = new Date(group.Expire * 1000);
       if (!Number.isNaN(date.getTime()))
-        parts.push((language === "ru" ? "до " : "") + date.toLocaleDateString(language));
+        parts.push((language === "ru" || language === "lol-RU" ? "до " : "") + date.toLocaleDateString(intlLocale()));
     }
     if (group.LastUpdatedUtc) {
       const updated = new Date(group.LastUpdatedUtc);
@@ -1510,7 +1564,7 @@
         const mm = String(updated.getMonth() + 1).padStart(2, "0");
         const hh = String(updated.getHours()).padStart(2, "0");
         const mi = String(updated.getMinutes()).padStart(2, "0");
-        parts.push((language === "ru" ? "обн. " : "upd. ") + dd + "." + mm + " " + hh + ":" + mi);
+        parts.push((language === "ru" || language === "lol-RU" ? "обн. " : "upd. ") + dd + "." + mm + " " + hh + ":" + mi);
       }
     }
     return parts.join(" · ");
@@ -1669,7 +1723,7 @@
   }
 
   function renderProfiles() {
-    const regionNames = new Intl.DisplayNames([language],{type:"region",fallback:"none"});
+    const regionNames = new Intl.DisplayNames([intlLocale()],{type:"region",fallback:"none"});
     const names = imported.map(({Name}) => {
       const country = Name.trim().match(/^(?:[\u{1F1E6}-\u{1F1FF}]{2}\s*)?([A-Z]{2})(?:\s+\1)?$/u);
       return country ? regionNames.of(country[1]) || Name : Name;
@@ -1860,7 +1914,7 @@
       const badge = one("[data-ip-result]");
       if (data.error) badge.textContent = data.error;
       else {
-        const regionNames = new Intl.DisplayNames([language],{type:"region",fallback:"none"});
+        const regionNames = new Intl.DisplayNames([intlLocale()],{type:"region",fallback:"none"});
         const country = data.country ? (regionNames.of(data.country) || data.country) : "";
         badge.textContent = data.ip + (country ? " · " + country : "");
       }
@@ -2039,7 +2093,15 @@
       state.config = data.config || "";
     }
     if (data.type === "systemResume") {
-      if (state.status === "online" && state.profile) connect();
+      if (!state.profile) return;
+      if (state.status === "online") {
+        reconnect = true;
+        state.status = "stopping";
+        render();
+        send("disconnect");
+      } else if (state.status === "offline") {
+        connect();
+      }
       return;
     }
     if (data.type === "error") state.error = data.error || "";
@@ -2130,9 +2192,10 @@
       fingerprint: state.fingerprint,
       autoConnect: state.autoConnect,
       autoUpdate: state.autoUpdate,
-      theme: state.theme,
-      colors: state.colors,
-      panelOpacity: state.panelOpacity,
+      accents: state.accents,
+      customAccents: state.customAccents,
+      background: state.background,
+      panelTransparency: transparency.valueAsNumber,
       routing: state.routing
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -2142,7 +2205,7 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     const st = one("[data-backup-status]");
-    if (st) st.textContent = language === "ru" ? "Настройки экспортированы." : "Settings exported.";
+    if (st) st.textContent = (language === "ru" || language === "lol-RU") ? "Настройки экспортированы." : "Settings exported.";
   });
   const importSettingsFile = one("[data-import-settings-file]");
   one("[data-import-settings]").addEventListener("click", () => { importSettingsFile.value = ""; importSettingsFile.click(); });
@@ -2150,31 +2213,82 @@
     const file = importSettingsFile.files?.[0];
     const st = one("[data-backup-status]");
     if (!file) return;
-    if (file.size > 1024 * 1024) { if (st) st.textContent = "Файл слишком большой."; return; }
+    if (file.size > 1024 * 1024) { if (st) st.textContent = (language === "ru" || language === "lol-RU") ? "Файл слишком большой." : "File is too large."; return; }
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || ""));
         if (!parsed || typeof parsed !== "object") throw new Error();
         if (parsed.mode === "proxy" || parsed.mode === "tun") state.mode = parsed.mode;
-        if (Number.isInteger(parsed.proxyPort) && parsed.proxyPort >= 1024 && parsed.proxyPort <= 65535) state.proxyPort = parsed.proxyPort;
-        if (["tcp","icmp","proxy-get","proxy-head"].includes(parsed.pingMethod)) state.pingMethod = parsed.pingMethod;
-        if (["profile","firefox","chrome","edge","safari","ios","android"].includes(parsed.fingerprint)) state.fingerprint = parsed.fingerprint;
-        if (typeof parsed.autoConnect === "boolean") state.autoConnect = parsed.autoConnect;
-        if (["off","startup","6","24","provider"].includes(parsed.autoUpdate)) state.autoUpdate = parsed.autoUpdate;
-        if (typeof parsed.theme === "string") state.theme = parsed.theme;
-        if (parsed.colors && typeof parsed.colors === "object") state.colors = { ...state.colors, ...parsed.colors };
-        if (typeof parsed.panelOpacity === "number" && parsed.panelOpacity >= 20 && parsed.panelOpacity <= 100) state.panelOpacity = parsed.panelOpacity;
-        if (parsed.routing && typeof parsed.routing === "object") state.routing = { ...state.routing, ...parsed.routing };
-        save();
-        if (typeof parsed.language === "string" && parsed.language !== language) {
-          localStorage.setItem(langStorageKey, parsed.language);
+        if (Number.isInteger(parsed.proxyPort) && parsed.proxyPort >= 1024 && parsed.proxyPort <= 65535) {
+          state.proxyPort = parsed.proxyPort;
+          portInput.value = state.proxyPort;
         }
-        applyTheme();
+        if (["tcp","icmp","proxy-get","proxy-head"].includes(parsed.pingMethod)) {
+          state.pingMethod = parsed.pingMethod;
+          pingMethod.value = state.pingMethod;
+        }
+        if (Array.from(fingerprint.options).some(o => o.value === parsed.fingerprint)) {
+          state.fingerprint = parsed.fingerprint;
+          fingerprint.value = state.fingerprint;
+        }
+        if (typeof parsed.autoConnect === "boolean") {
+          state.autoConnect = parsed.autoConnect;
+          autoconnectInput.checked = state.autoConnect;
+        }
+        if (["off","startup","6","24","provider"].includes(parsed.autoUpdate)) {
+          state.autoUpdate = parsed.autoUpdate;
+          autoUpdateSelect.value = state.autoUpdate;
+        }
+        if (Array.isArray(parsed.customAccents)) {
+          state.customAccents = [...new Set(parsed.customAccents.filter(c => typeof c === "string" && /^#[0-9A-F]{6}$/i.test(c)).map(c => c.toUpperCase()))];
+        }
+        if (parsed.accents && typeof parsed.accents === "object") {
+          for (const zone of Object.keys(accentZones)) {
+            const color = parsed.accents[zone];
+            if (color === "default" || (typeof color === "string" && /^#[0-9A-F]{6}$/i.test(color))) {
+              state.accents[zone] = color === "default" ? "default" : color.toUpperCase();
+            }
+          }
+        }
+        if (["default","accent","image"].includes(parsed.background)) state.background = parsed.background;
+        const nextTransp = typeof parsed.panelTransparency === "number"
+          ? parsed.panelTransparency
+          : (typeof parsed.panelOpacity === "number" ? 100 - parsed.panelOpacity : null);
+        if (nextTransp !== null && nextTransp >= 0 && nextTransp <= 80) {
+          transparency.value = String(Math.round(nextTransp));
+          try { localStorage.setItem("relay-panel-transparency", transparency.value); } catch {}
+          applyTransparency();
+        }
+        if (parsed.routing && typeof parsed.routing === "object") {
+          const rMode = ["profile","vpn","direct","block"].includes(parsed.routing.mode) ? parsed.routing.mode : state.routing.mode;
+          const rStrategy = ["profile","AsIs","IPIfNonMatch","IPOnDemand"].includes(parsed.routing.strategy) ? parsed.routing.strategy : state.routing.strategy;
+          const rRules = typeof parsed.routing.rules === "string" ? parsed.routing.rules.slice(0, 16000) : state.routing.rules;
+          const rLocal = typeof parsed.routing.local === "boolean" ? parsed.routing.local : state.routing.local;
+          state.routing = { mode: rMode, strategy: rStrategy, local: rLocal, rules: rRules };
+          routingMode.value = rMode;
+          routingStrategy.value = rStrategy;
+          routingLocal.checked = rLocal;
+          routingRules.value = rRules;
+          validateRoutingInput();
+          renderProcessRules();
+        }
+        save();
+        if (typeof parsed.language === "string" && parsed.language !== language &&
+            Array.from(languageSelect.options).some(o => o.value === parsed.language)) {
+          language = parsed.language;
+          languageSelect.value = language;
+          try { localStorage.setItem("relay-language", language); } catch {}
+          translateStaticLabels();
+          number = new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 2 });
+          renderRoutingCountries();
+        }
+        renderAccents();
+        renderBackground();
         render();
-        if (st) st.textContent = language === "ru" ? "Настройки и маршрутизация импортированы." : "Settings and routing imported.";
+        if (st) st.textContent = (language === "ru" || language === "lol-RU") ? "Настройки и маршрутизация импортированы." : "Settings and routing imported.";
       } catch {
-        if (st) st.textContent = language === "ru" ? "Неверный JSON-файл настроек." : "Invalid settings JSON file.";
+        if (st) st.textContent = (language === "ru" || language === "lol-RU") ? "Неверный JSON-файл настроек." : "Invalid settings JSON file.";
       }
     };
     reader.readAsText(file);

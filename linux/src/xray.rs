@@ -314,6 +314,7 @@ pub fn spawn_xray(config_path: &Path, tun_mode: bool) -> Result<Child, String> {
 set -e
 echo $$ > /run/v2crack-tun.pid
 cleanup() {{
+    ip rule del to 127.0.0.0/8 lookup local pref 80 2>/dev/null || true
     ip rule del lookup main suppress_prefixlength 0 pref 90 2>/dev/null || true
     ip rule del not fwmark 0xff lookup 100 pref 100 2>/dev/null || true
     ip route flush table 100 2>/dev/null || true
@@ -332,8 +333,10 @@ while [ $i -lt 40 ]; do
 done
 ip link set dev v2crack0 up 2>/dev/null || true
 ip addr replace 172.22.78.1/30 dev v2crack0 2>/dev/null || true
+ip rule del to 127.0.0.0/8 lookup local pref 80 2>/dev/null || true
 ip rule del lookup main suppress_prefixlength 0 pref 90 2>/dev/null || true
 ip rule del not fwmark 0xff lookup 100 pref 100 2>/dev/null || true
+ip rule add to 127.0.0.0/8 lookup local pref 80
 ip rule add lookup main suppress_prefixlength 0 pref 90
 ip rule add not fwmark 0xff lookup 100 pref 100
 ip route replace default dev v2crack0 table 100
@@ -370,15 +373,34 @@ wait $XRAY_PID
         .map_err(|e| format!("Failed to launch xray: {}", e))
 }
 
+pub fn has_orphan_tun() -> bool {
+    Path::new("/run/v2crack-tun.pid").exists() || Path::new("/sys/class/net/v2crack0").exists()
+}
+
 pub fn stop_tun_helper() {
-    if let Ok(pid_str) = std::fs::read_to_string("/run/v2crack-tun.pid") {
-        let pid = pid_str.trim();
-        if !pid.is_empty() && pid.chars().all(|c| c.is_ascii_digit()) {
-            let _ = Command::new("pkexec")
-                .args(["/bin/kill", "-TERM", pid])
-                .status();
-        }
+    let pid_opt = std::fs::read_to_string("/run/v2crack-tun.pid")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
+    if pid_opt.is_none() && !Path::new("/sys/class/net/v2crack0").exists() {
+        return;
     }
+    let kill_cmd = match pid_opt {
+        Some(pid) => format!("kill -TERM {} 2>/dev/null || true; ", pid),
+        None => String::new(),
+    };
+    let script = format!(
+        "{}ip rule del to 127.0.0.0/8 lookup local pref 80 2>/dev/null || true; \
+         ip rule del lookup main suppress_prefixlength 0 pref 90 2>/dev/null || true; \
+         ip rule del not fwmark 0xff lookup 100 pref 100 2>/dev/null || true; \
+         ip route flush table 100 2>/dev/null || true; \
+         ip link del v2crack0 2>/dev/null || true; \
+         rm -f /run/v2crack-tun.pid",
+        kill_cmd
+    );
+    let _ = Command::new("pkexec")
+        .args(["/bin/sh", "-c", &script])
+        .status();
 }
 
 pub async fn check_external_ip(via_proxy_port: Option<u16>) -> Result<(String, String), String> {

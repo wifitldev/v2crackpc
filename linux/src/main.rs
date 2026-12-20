@@ -23,7 +23,7 @@ use models::{
     LOCAL_GROUP_ID,
 };
 
-const APP_VERSION: &str = "1.0.0-beta.8";
+const APP_VERSION: &str = "1.0.0-beta.9";
 
 fn compare_semver(a: &str, b: &str) -> std::cmp::Ordering {
     fn split(s: &str) -> (&str, Option<&str>) {
@@ -380,7 +380,7 @@ fn read_net_bytes(prefer_tun: bool) -> (u64, u64) {
 }
 
 fn stop_vpn_locked(app: &mut AppState) {
-    let was_tun = app.connected && app.settings.mode == ProxyMode::Tun;
+    let was_tun = (app.connected && app.settings.mode == ProxyMode::Tun) || xray::has_orphan_tun();
     if was_tun {
         xray::stop_tun_helper();
     }
@@ -1103,7 +1103,7 @@ fn handle_ipc(
             }
             send_ui(
                 &proxy,
-                json!({ "type": "hostInfo", "autostart": autostart_path().is_file(), "version": "0.1.0-alpha.1", "os": "Linux" }),
+                json!({ "type": "hostInfo", "autostart": autostart_path().is_file(), "version": APP_VERSION, "os": "Linux" }),
             );
         }
 
@@ -1112,6 +1112,11 @@ fn handle_ipc(
 }
 
 fn main() -> wry::Result<()> {
+    // Clean up any orphaned TUN routes/interface left behind after a previous crash or SIGKILL
+    if xray::has_orphan_tun() {
+        xray::stop_tun_helper();
+    }
+
     // Prevent blank/black WebKitGTK rendering on virtual GPUs (Hyper-V / llvmpipe)
     if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
