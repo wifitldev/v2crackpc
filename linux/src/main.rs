@@ -23,7 +23,7 @@ use models::{
     LOCAL_GROUP_ID,
 };
 
-const APP_VERSION: &str = "1.0.0-beta.10";
+const APP_VERSION: &str = "1.0.0-beta.10.1";
 
 fn compare_semver(a: &str, b: &str) -> std::cmp::Ordering {
     fn split(s: &str) -> (&str, Option<&str>) {

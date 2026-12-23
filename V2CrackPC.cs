@@ -24,11 +24,11 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("wifitldev")]
 [assembly: AssemblyVersion("1.0.0.3")]
 [assembly: AssemblyFileVersion("1.0.0.3")]
-[assembly: AssemblyInformationalVersion("1.0.0-beta.10")]
+[assembly: AssemblyInformationalVersion("1.0.0-beta.10.1")]
 
 internal sealed class V2CrackPC : Form
 {
-    internal const string AppVersion = "1.0.0-beta.10";
+    internal const string AppVersion = "1.0.0-beta.10.1";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "v2crackPC";
     private static readonly string[] AllowedExternalUrls =
@@ -591,7 +591,7 @@ internal sealed class V2CrackPC : Form
 
     private async Task<UpdateInfo> CheckLatestRelease()
     {
-        var request = (HttpWebRequest)WebRequest.Create("https://api.github.com/repos/wifitldev/v2crackpc/releases/latest");
+        var request = (HttpWebRequest)WebRequest.Create("https://api.github.com/repos/wifitldev/v2crackpc/releases?per_page=10");
         request.AllowAutoRedirect = false;
         request.KeepAlive = false;
         request.UserAgent = "V2CrackPC/" + AppVersion;
@@ -627,20 +627,50 @@ internal sealed class V2CrackPC : Form
         }
         string body = await task;
         if (body == null) return new UpdateInfo { UpToDate = true, NoReleases = true };
-        var data = json.DeserializeObject(body) as Dictionary<string, object>;
-        object rawTag, rawUrl;
-        string tag = data != null && data.TryGetValue("tag_name", out rawTag) ? Convert.ToString(rawTag).Trim() : "";
-        string url = data != null && data.TryGetValue("html_url", out rawUrl) ? Convert.ToString(rawUrl).Trim() : "";
-        if (tag.Length == 0) return new UpdateInfo { UpToDate = true, NoReleases = true };
-        string normalizedTag = tag.TrimStart('v', 'V');
+        var list = json.DeserializeObject(body) as object[];
+        if (list == null || list.Length == 0) return new UpdateInfo { UpToDate = true, NoReleases = true };
+        string bestTag = "";
+        string bestUrl = "";
+        foreach (var item in list)
+        {
+            var rel = item as Dictionary<string, object>;
+            if (rel == null) continue;
+            object rawDraft, rawTag, rawUrl, rawAssets;
+            if (rel.TryGetValue("draft", out rawDraft) && rawDraft is bool && (bool)rawDraft) continue;
+            string tag = rel.TryGetValue("tag_name", out rawTag) ? Convert.ToString(rawTag).Trim() : "";
+            if (tag.Length == 0) continue;
+            bool hasWinAsset = false;
+            if (rel.TryGetValue("assets", out rawAssets) && rawAssets is object[])
+            {
+                foreach (var a in (object[])rawAssets)
+                {
+                    var asset = a as Dictionary<string, object>;
+                    object rawName;
+                    string aname = asset != null && asset.TryGetValue("name", out rawName) ? Convert.ToString(rawName).ToLowerInvariant() : "";
+                    if (aname.EndsWith(".exe") || (aname.EndsWith(".zip") && !aname.Contains("linux")))
+                    {
+                        hasWinAsset = true;
+                        break;
+                    }
+                }
+            }
+            if (!hasWinAsset) continue;
+            if (bestTag.Length == 0 || CompareSemVer(tag.TrimStart('v', 'V'), bestTag.TrimStart('v', 'V')) > 0)
+            {
+                bestTag = tag;
+                bestUrl = rel.TryGetValue("html_url", out rawUrl) ? Convert.ToString(rawUrl).Trim() : "";
+            }
+        }
+        if (bestTag.Length == 0) return new UpdateInfo { UpToDate = true, NoReleases = true };
+        string normalizedTag = bestTag.TrimStart('v', 'V');
         bool hasUpdate = CompareSemVer(normalizedTag, AppVersion) > 0;
-        bool validUrl = url.StartsWith("https://github.com/wifitldev/v2crackpc/", StringComparison.OrdinalIgnoreCase);
+        bool validUrl = bestUrl.StartsWith("https://github.com/wifitldev/v2crackpc/", StringComparison.OrdinalIgnoreCase);
         return new UpdateInfo
         {
-            Latest = tag,
+            Latest = bestTag,
             HasUpdate = hasUpdate,
             UpToDate = !hasUpdate,
-            Url = validUrl ? url : "https://github.com/wifitldev/v2crackpc/releases"
+            Url = validUrl ? bestUrl : "https://github.com/wifitldev/v2crackpc/releases"
         };
     }
 
