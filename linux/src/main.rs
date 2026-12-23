@@ -23,7 +23,7 @@ use models::{
     LOCAL_GROUP_ID,
 };
 
-const APP_VERSION: &str = "1.0.0-beta.9";
+const APP_VERSION: &str = "1.0.0-beta.10";
 
 fn compare_semver(a: &str, b: &str) -> std::cmp::Ordering {
     fn split(s: &str) -> (&str, Option<&str>) {
@@ -200,7 +200,7 @@ fn group_to_ui(g: &ProfileGroup) -> Value {
         "Total": g.total,
         "Expire": g.expire,
         "LastUpdatedUtc": last_utc,
-        "UpdateIntervalHours": 24
+        "UpdateIntervalHours": g.update_interval_hours.unwrap_or(24)
     })
 }
 

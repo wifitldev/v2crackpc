@@ -24,11 +24,11 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("wifitldev")]
 [assembly: AssemblyVersion("1.0.0.3")]
 [assembly: AssemblyFileVersion("1.0.0.3")]
-[assembly: AssemblyInformationalVersion("1.0.0-beta.9")]
+[assembly: AssemblyInformationalVersion("1.0.0-beta.10")]
 
 internal sealed class V2CrackPC : Form
 {
-    internal const string AppVersion = "1.0.0-beta.9";
+    internal const string AppVersion = "1.0.0-beta.10";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "v2crackPC";
     private static readonly string[] AllowedExternalUrls =
@@ -168,6 +168,8 @@ internal sealed class V2CrackPC : Form
             core.NavigationStarting += (source, navigation) => { navigation.Cancel = navigation.Uri != AppUrl; };
             core.NewWindowRequested += (source, window) => { window.Handled = true; };
             core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            core.Settings.AreDevToolsEnabled = false;
             core.WebMessageReceived += OnMessage;
             core.Navigate(AppUrl);
         }
@@ -361,28 +363,31 @@ internal sealed class V2CrackPC : Form
                 case "listProcesses":
                     try
                     {
-                        var skip = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                        var sorted = await Task.Run(() =>
                         {
-                            "Idle.exe","System.exe","Registry.exe","smss.exe","csrss.exe","wininit.exe",
-                            "winlogon.exe","services.exe","lsass.exe","svchost.exe","fontdrvhost.exe",
-                            "dwm.exe","conhost.exe","sihost.exe","taskhostw.exe","ctfmon.exe",
-                            "RuntimeBroker.exe","dllhost.exe","WmiPrvSE.exe","SearchIndexer.exe",
-                            "Memory Compression.exe","Secure System.exe","audiodg.exe","spoolsv.exe"
-                        };
-                        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                        foreach (var proc in Process.GetProcesses())
-                        {
-                            try
+                            var skip = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
                             {
-                                string n = (proc.ProcessName ?? "").Trim();
-                                if (n.Length == 0) continue;
-                                if (!n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) n += ".exe";
-                                if (!skip.Contains(n)) names.Add(n);
+                                "Idle.exe","System.exe","Registry.exe","smss.exe","csrss.exe","wininit.exe",
+                                "winlogon.exe","services.exe","lsass.exe","svchost.exe","fontdrvhost.exe",
+                                "dwm.exe","conhost.exe","sihost.exe","taskhostw.exe","ctfmon.exe",
+                                "RuntimeBroker.exe","dllhost.exe","WmiPrvSE.exe","SearchIndexer.exe",
+                                "Memory Compression.exe","Secure System.exe","audiodg.exe","spoolsv.exe"
+                            };
+                            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                            foreach (var proc in Process.GetProcesses())
+                            {
+                                try
+                                {
+                                    string n = (proc.ProcessName ?? "").Trim();
+                                    if (n.Length == 0) continue;
+                                    if (!n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) n += ".exe";
+                                    if (!skip.Contains(n)) names.Add(n);
+                                }
+                                catch { }
+                                finally { try { proc.Dispose(); } catch { } }
                             }
-                            catch { }
-                            finally { try { proc.Dispose(); } catch { } }
-                        }
-                        var sorted = names.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray();
+                            return names.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray();
+                        });
                         Send(new { type = "processList", processes = sorted });
                     }
                     catch (Exception error) { Send(new { type = "processList", processes = new string[0], error = error.Message }); }
@@ -468,9 +473,11 @@ internal sealed class V2CrackPC : Form
             closingWait = true;
             connection.Disconnect();
             var wait = new System.Windows.Forms.Timer { Interval = 100 };
+            int waitTicks = 0;
             wait.Tick += (sender,eventArgs) =>
             {
-                if (connection.Busy) return;
+                waitTicks++;
+                if (connection.Busy && waitTicks < 60) return;
                 wait.Dispose();
                 closingWait = false;
                 Close();

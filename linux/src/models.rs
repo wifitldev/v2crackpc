@@ -83,6 +83,8 @@ pub struct ProfileGroup {
     pub expire: Option<u64>,
     #[serde(default)]
     pub last_updated: Option<u64>,
+    #[serde(default)]
+    pub update_interval_hours: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -129,6 +131,7 @@ impl Default for Catalog {
                     total: None,
                     expire: None,
                     last_updated: None,
+                    update_interval_hours: None,
                 },
                 ProfileGroup {
                     id: LOCAL_GROUP_ID.into(),
@@ -143,6 +146,7 @@ impl Default for Catalog {
                     total: None,
                     expire: None,
                     last_updated: None,
+                    update_interval_hours: None,
                 },
             ],
             profiles: Vec::new(),

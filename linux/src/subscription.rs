@@ -11,6 +11,7 @@ pub struct SubMeta {
     pub download: Option<u64>,
     pub total: Option<u64>,
     pub expire: Option<u64>,
+    pub update_interval_hours: Option<u32>,
 }
 
 fn parse_headers(headers: &HeaderMap) -> SubMeta {
@@ -40,7 +41,23 @@ fn parse_headers(headers: &HeaderMap) -> SubMeta {
         };
         let clean = decoded.trim().chars().take(90).collect::<String>();
         if !clean.is_empty() {
-            meta.title = Some(clean);
+            if let Some(val) = headers.get("profile-update-interval").and_then(|v| v.to_str().ok()) {
+        if let Ok(hrs) = val.trim().parse::<u32>() {
+            if (1..=720).contains(&hrs) {
+                meta.update_interval_hours = Some(hrs);
+            }
+        }
+    }
+
+    meta.title = Some(clean);
+        }
+    }
+
+    if let Some(val) = headers.get("profile-update-interval").and_then(|v| v.to_str().ok()) {
+        if let Ok(hrs) = val.trim().parse::<u32>() {
+            if (1..=720).contains(&hrs) {
+                meta.update_interval_hours = Some(hrs);
+            }
         }
     }
 
@@ -49,6 +66,7 @@ fn parse_headers(headers: &HeaderMap) -> SubMeta {
 
 pub async fn fetch_subscription(url: &str, send_hwid: bool) -> Result<(String, SubMeta), String> {
     let client = reqwest::Client::builder()
+        .http1_only()
         .timeout(std::time::Duration::from_secs(15))
         .user_agent("Happ/4.13.0")
         .build()
@@ -125,6 +143,7 @@ pub fn merge_subscription(
             total: meta.total,
             expire: meta.expire,
             last_updated: Some(now),
+            update_interval_hours: meta.update_interval_hours,
         });
         gid
     };
@@ -148,6 +167,9 @@ pub fn merge_subscription(
         }
         if meta.expire.is_some() {
             g.expire = meta.expire;
+        }
+        if meta.update_interval_hours.is_some() {
+            g.update_interval_hours = meta.update_interval_hours;
         }
         g.last_updated = Some(now);
     }

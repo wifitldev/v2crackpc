@@ -295,9 +295,14 @@ internal sealed class ConnectionController : IDisposable
         var targets = new Dictionary<string,string>();
         var existingRules = routing.TryGetValue("rules",out stored) ? stored as object[] : null;
         var profileBalancer = (existingRules ?? new object[0]).OfType<Dictionary<string,object>>()
-            .FirstOrDefault(rule => rule.Count == 3 && GetText(rule,"type") == "field" &&
+            .FirstOrDefault(rule => GetText(rule,"type") == "field" &&
                 GetText(rule,"network") == "tcp,udp" && GetText(rule,"balancerTag").Length != 0);
         string balancer = profileBalancer == null ? "" : GetText(profileBalancer,"balancerTag");
+        if (balancer.Length == 0 && routing.TryGetValue("balancers", out stored) && stored is object[])
+        {
+            var firstBal = ((object[])stored).OfType<Dictionary<string,object>>().FirstOrDefault();
+            if (firstBal != null) balancer = GetText(firstBal, "tag");
+        }
         var proxy = outbounds.FirstOrDefault(outbound => new[]{"vless","vmess","trojan","shadowsocks","wireguard",
             "hysteria","hysteria2","masque","socks","http","ssh"}.Contains(GetText(outbound,"protocol")));
         if (proxy != null)
@@ -672,32 +677,50 @@ internal sealed class ConnectionController : IDisposable
     public async Task<IpCheckResult> CheckExternalIp()
     {
         int port = ActiveProxyPort;
-        var request = (HttpWebRequest)WebRequest.Create("https://cloudflare.com/cdn-cgi/trace");
-        if (port > 0) request.Proxy = new WebProxy("http://127.0.0.1:" + port, false);
-        request.AllowAutoRedirect = false;
-        request.KeepAlive = false;
-        request.UserAgent = "V2CrackPC";
-        var task = Task.Run(async () =>
-        {
-            using (var response = (HttpWebResponse)await request.GetResponseAsync())
-            using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
-                return await reader.ReadToEndAsync();
-        });
-        if (await Task.WhenAny(task, Task.Delay(8000)) != task)
-        {
-            request.Abort();
-            try { await task; } catch {}
-            throw new InvalidOperationException("Тайм-аут проверки IP (8 с).");
-        }
-        string body = await task;
         string ip = "";
         string country = "";
-        foreach (string line in body.Split('\n'))
+        string[] urls = { "https://cloudflare.com/cdn-cgi/trace", "https://api.ipify.org" };
+        Exception lastError = null;
+        foreach (string url in urls)
         {
-            if (line.StartsWith("ip=", StringComparison.Ordinal)) ip = line.Substring(3).Trim();
-            else if (line.StartsWith("loc=", StringComparison.Ordinal)) country = line.Substring(4).Trim();
+            var request = (HttpWebRequest)WebRequest.Create(url);
+            if (port > 0) request.Proxy = new WebProxy("http://127.0.0.1:" + port, false);
+            request.AllowAutoRedirect = false;
+            request.KeepAlive = false;
+            request.UserAgent = "V2CrackPC";
+            var task = Task.Run(async () =>
+            {
+                using (var response = (HttpWebResponse)await request.GetResponseAsync())
+                using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
+                    return await reader.ReadToEndAsync();
+            });
+            if (await Task.WhenAny(task, Task.Delay(7000)) != task)
+            {
+                request.Abort();
+                try { await task; } catch {}
+                lastError = new InvalidOperationException("Тайм-аут проверки IP (7 с).");
+                continue;
+            }
+            try
+            {
+                string body = (await task ?? "").Trim();
+                if (url.Contains("cdn-cgi/trace"))
+                {
+                    foreach (string line in body.Split('\n'))
+                    {
+                        if (line.StartsWith("ip=", StringComparison.Ordinal)) ip = line.Substring(3).Trim();
+                        else if (line.StartsWith("loc=", StringComparison.Ordinal)) country = line.Substring(4).Trim();
+                    }
+                }
+                else if (body.Length > 0 && body.Length <= 64 && !body.Contains(" "))
+                {
+                    ip = body;
+                }
+                if (ip.Length > 0) break;
+            }
+            catch (Exception ex) { lastError = ex; }
         }
-        if (ip.Length == 0) throw new InvalidOperationException("Не удалось определить внешний IP.");
+        if (ip.Length == 0) throw lastError ?? new InvalidOperationException("Не удалось определить внешний IP.");
         return new IpCheckResult { Ip = ip, Country = country, Via = port > 0 ? "proxy" : "system" };
     }
 

@@ -102,6 +102,25 @@ pub fn enable_system_proxy(http_port: u16, socks_port: u16) -> String {
                     &format!("socks://127.0.0.1:{}", socks_port),
                 ])
                 .status();
+            let _ = Command::new(ktool)
+                .args([
+                    "--file",
+                    "kioslaverc",
+                    "--group",
+                    "Proxy Settings",
+                    "--key",
+                    "NoProxyFor",
+                    "localhost,127.0.0.0/8,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16",
+                ])
+                .status();
+            let _ = Command::new("dbus-send")
+                .args([
+                    "--type=signal",
+                    "/KIO/Scheduler",
+                    "org.kde.KIO.Scheduler.reparseSlaveConfiguration",
+                    "string:",
+                ])
+                .status();
             applied.push("KDE");
             break;
         }
@@ -124,4 +143,12 @@ pub fn disable_system_proxy() {
             .args(["--file", "kioslaverc", "--group", "Proxy Settings", "--key", "ProxyType", "0"])
             .status();
     }
+    let _ = Command::new("dbus-send")
+        .args([
+            "--type=signal",
+            "/KIO/Scheduler",
+            "org.kde.KIO.Scheduler.reparseSlaveConfiguration",
+            "string:",
+        ])
+        .status();
 }

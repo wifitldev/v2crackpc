@@ -49,13 +49,14 @@ async fn ping_tcp(host: &str, port: u16) -> PingResult {
 }
 
 async fn ping_icmp(host: &str) -> PingResult {
-    if host.is_empty() {
+    let clean_host = host.trim().trim_matches(|c| c == '[' || c == ']');
+    if clean_host.is_empty() {
         return PingResult {
             status: PingStatus::Unavailable,
             ms: 0,
         };
     }
-    let host = host.to_string();
+    let host = clean_host.to_string();
     tokio::task::spawn_blocking(move || {
         let start = Instant::now();
         let out = Command::new("ping")
@@ -158,7 +159,7 @@ async fn ping_via_proxy(prof: &Profile, fingerprint: &str, use_head: bool) -> Pi
     }
 
     let asset_dir = bin.parent().map(|p| p.to_path_buf()).unwrap_or_default();
-    let mut child = match Command::new(&bin)
+    let child = match Command::new(&bin)
         .env("XRAY_LOCATION_ASSET", &asset_dir)
         .args(["run", "-c"])
         .arg(&tmp_path)
@@ -177,14 +178,39 @@ async fn ping_via_proxy(prof: &Profile, fingerprint: &str, use_head: bool) -> Pi
         }
     };
 
-    // Wait until local probe port accepts TCP (up to 2.5s)
+    struct ProbeGuard {
+        child: std::process::Child,
+        path: std::path::PathBuf,
+    }
+    impl Drop for ProbeGuard {
+        fn drop(&mut self) {
+            let _ = self.child.kill();
+            let _ = self.child.wait();
+            let _ = std::fs::remove_file(&self.path);
+        }
+    }
+    let mut guard = ProbeGuard { child, path: tmp_path };
+
+    // Wait until local probe port accepts TCP (up to 2.5s), bail out immediately if xray exits
     let mut ready = false;
+    let mut exited = false;
     for _ in 0..25 {
+        if let Ok(Some(_)) = guard.child.try_wait() {
+            exited = true;
+            break;
+        }
         if TcpStream::connect(format!("127.0.0.1:{}", port)).await.is_ok() {
             ready = true;
             break;
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+
+    if exited {
+        return PingResult {
+            status: PingStatus::Error("Core exited".into()),
+            ms: 0,
+        };
     }
 
     let result = if !ready {
@@ -197,28 +223,45 @@ async fn ping_via_proxy(prof: &Profile, fingerprint: &str, use_head: bool) -> Pi
         let client = proxy.and_then(|p| {
             reqwest::Client::builder()
                 .proxy(p)
+                .http1_only()
                 .timeout(Duration::from_secs(6))
                 .build()
                 .ok()
         });
         if let Some(c) = client {
-            let url = "https://www.gstatic.com/generate_204";
-            let start = Instant::now();
-            let req = if use_head { c.head(url) } else { c.get(url) };
-            match req.send().await {
-                Ok(r) if r.status().as_u16() < 500 => PingResult {
-                    status: PingStatus::Ok,
-                    ms: start.elapsed().as_millis().max(1) as u32,
-                },
-                Ok(_) => PingResult {
-                    status: PingStatus::Unavailable,
-                    ms: 0,
-                },
-                Err(_) => PingResult {
-                    status: PingStatus::Timeout,
-                    ms: 0,
-                },
+            let mut out = PingResult {
+                status: PingStatus::Timeout,
+                ms: 0,
+            };
+            for url in [
+                "https://cp.cloudflare.com/generate_204",
+                "https://www.gstatic.com/generate_204",
+            ] {
+                let start = Instant::now();
+                let req = if use_head { c.head(url) } else { c.get(url) };
+                match req.send().await {
+                    Ok(r) if r.status().as_u16() < 500 => {
+                        out = PingResult {
+                            status: PingStatus::Ok,
+                            ms: start.elapsed().as_millis().max(1) as u32,
+                        };
+                        break;
+                    }
+                    Ok(_) => {
+                        out = PingResult {
+                            status: PingStatus::Unavailable,
+                            ms: 0,
+                        };
+                    }
+                    Err(_) => {
+                        out = PingResult {
+                            status: PingStatus::Timeout,
+                            ms: 0,
+                        };
+                    }
+                }
             }
+            out
         } else {
             PingResult {
                 status: PingStatus::Unavailable,
@@ -227,8 +270,6 @@ async fn ping_via_proxy(prof: &Profile, fingerprint: &str, use_head: bool) -> Pi
         }
     };
 
-    let _ = child.kill();
-    let _ = child.wait();
-    let _ = std::fs::remove_file(&tmp_path);
+    drop(guard);
     result
 }

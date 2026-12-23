@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:">
 <title>v2crackPC</title>
 <style>
   :root {color-scheme:light dark}
@@ -266,7 +266,8 @@
 #relay-m3 [data-import-message]:empty {display:none}
 #relay-m3 .profile-results {grid-row:6;min-height:0;overflow:auto;scrollbar-gutter:stable;padding:2px 6px 3px 2px}
 #relay-m3 .profile-results .profile-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,246px),1fr));gap:8px;align-content:start}
-#relay-m3 .profile-card {display:grid;grid-template-rows:1fr auto;min-width:0;background:var(--tile-surface);border-radius:16px;padding:5px 7px}
+#relay-m3 .profile-card {display:grid;grid-template-rows:1fr auto;min-width:0;background:var(--tile-surface);border-radius:16px;padding:5px 7px;content-visibility:auto;contain-intrinsic-size:260px 104px;contain:layout style paint}
+#relay-m3 .country-flag {width:16px;height:16px;border-radius:50%;object-fit:cover;display:inline-block;vertical-align:-3px;margin-right:6px;box-shadow:0 0 0 1px rgba(128,128,128,.35)}
 #relay-m3 .profile-card:has(.profile-item[aria-pressed="true"]) {background:var(--secondary);color:var(--on-secondary)}
 #relay-m3 .profile-card:hover {box-shadow:inset 0 0 0 1px var(--edge)}
 #relay-m3 .profile-card:has(.profile-item:focus-visible) {outline:2px solid var(--primary);outline-offset:2px}
@@ -1630,21 +1631,26 @@
     autostartInput.disabled = !bridge;
     renderTraffic();
     const active = imported.find((entry) => entry.Id === state.profile);
-    one("[data-route-label]").textContent = active?.displayName || t("Сервер");
-    all("[data-config-name]").forEach((label) => { label.textContent = active?.displayName || state.config || t("Выбрать сервер"); });
+    setFlaggedText(one("[data-route-label]"), active?.displayName || t("Сервер"), active?.flagCode);
+    const cfgLabelText = active?.displayName || state.config || t("Выбрать сервер");
+    all("[data-config-name]").forEach((label) => { setFlaggedText(label, cfgLabelText, active?.flagCode); });
     all("[data-action]").forEach((button) => { button.disabled = state.status !== "offline"; });
-    all("[data-imported-profile]").forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.importedProfile === state.profile));
-      button.disabled = state.status === "stopping";
-    });
+    const isStopping = state.status === "stopping";
+    for (const [id, refs] of pingDomMap) {
+      const pressed = String(id === state.profile);
+      if (refs.selectBtn.getAttribute("aria-pressed") !== pressed) refs.selectBtn.setAttribute("aria-pressed", pressed);
+      if (refs.selectBtn.disabled !== isStopping) refs.selectBtn.disabled = isStopping;
+    }
     const group = currentGroup();
-    const groupEntries = visibleProfiles();
-    pingGroupButton.disabled = Boolean(pingingGroup) || !bridge || !groupEntries.some(canPing);
-    pingGroupButton.textContent = t(pingingGroup === state.group && pingingGroup ? "Проверяем…" : "Пинг всех");
-    pingGroupButton.title = t("Пинг") + ": " + t(pingNames[state.pingMethod]);
-    one("[data-sort-ping]").setAttribute("aria-pressed", String(state.sortByPing));
-    const hasOkPing = groupEntries.some((entry) => pingLatencyFor(entry) < Infinity);
-    one("[data-select-fastest]").disabled = !hasOkPing || state.status === "stopping";
+    if (state.view === "profiles") {
+      const groupEntries = visibleProfiles();
+      pingGroupButton.disabled = Boolean(pingingGroup) || !bridge || !groupEntries.some(canPing);
+      pingGroupButton.textContent = t(pingingGroup === state.group && pingingGroup ? "Проверяем…" : "Пинг всех");
+      pingGroupButton.title = t("Пинг") + ": " + t(pingNames[state.pingMethod]);
+      one("[data-sort-ping]").setAttribute("aria-pressed", String(state.sortByPing));
+      const hasOkPing = groupEntries.some((entry) => pingLatencyFor(entry) < Infinity);
+      one("[data-select-fastest]").disabled = !hasOkPing || state.status === "stopping";
+    }
     one("[data-paste-import]").disabled = !bridge || importing;
     one("[data-group-title]").textContent = group ? groupName(group) : "";
     const domainLabel = one("[data-group-domain]");
@@ -1722,11 +1728,103 @@
     return group.Id === "local" ? t("Одиночные конфиги") : group.Name;
   }
 
+  const FLAG_CACHE = Object.create(null);
+  const FLAG_DEFS = {
+    DE:"h:#000,#d00,#fc0",NL:"h:#ae1c28,#fff,#21468b",LU:"h:#ed2939,#fff,#00a1de",RU:"h:#fff,#0039a6,#d52b1e",
+    UA:"h:#0057b7,#ffd700",PL:"h:#fff,#dc143c",AT:"h:#ed2939,#fff,#ed2939",LT:"h:#fdb913,#006a44,#c1272d",
+    LV:"h:#9e3039,#fff,#9e3039",EE:"h:#0072ce,#000,#fff",BG:"h:#fff,#00966e,#d62612",HU:"h:#cd2a3e,#fff,#436f4d",
+    HR:"h:#ff0000,#fff,#171796",RS:"h:#c6363c,#0c4076,#fff",SK:"h:#fff,#0b4ea2,#ee1c25",SI:"h:#fff,#005da4,#ed1c24",
+    AM:"h:#d90012,#0033a0,#f2a800",ES:"h:#aa151b,#f1bf00,#aa151b",AR:"h:#74acdf,#fff,#74acdf",IN:"h:#ff9933,#fff,#138808",
+    ID:"h:#ce1126,#fff",TH:"h:#a51931,#f4f5f8,#2d2a4a,#f4f5f8,#a51931",FR:"v:#002395,#fff,#ed2939",IT:"v:#009246,#fff,#ce2b37",
+    IE:"v:#169b62,#fff,#ff883e",BE:"v:#000,#fae042,#ed2939",RO:"v:#002b7f,#fcd116,#ce1126",MD:"v:#0046ae,#ffd200,#cc092f",
+    MX:"v:#006847,#fff,#ce1126",PT:"v:#006600,#ff0000",SE:"n:#006aa7,#fecc00",FI:"n:#fff,#003580",DK:"n:#c60c30,#fff",
+    NO:"n:#ba0c2f,#fff,#00205b",IS:"n:#02529c,#fff,#dc1e35",JP:"p:#fff,#bc002d",BD:"p:#006a4e,#f42a41",
+    CH:'r:<rect width="24" height="24" fill="#d52b1e"/><rect x="10" y="5" width="4" height="14" fill="#fff"/><rect x="5" y="10" width="14" height="4" fill="#fff"/>',
+    US:'r:<rect width="24" height="24" fill="#b22234"/><path d="M0 3h24M0 7h24M0 11h24M0 15h24M0 19h24M0 23h24" stroke="#fff" stroke-width="2"/><rect width="12" height="12" fill="#3c3b6e"/>',
+    GB:'r:<rect width="24" height="24" fill="#012169"/><path d="M0 0l24 24M24 0L0 24" stroke="#fff" stroke-width="4.5"/><path d="M0 0l24 24M24 0L0 24" stroke="#c8102e" stroke-width="2.2"/><path d="M12 0v24M0 12h24" stroke="#fff" stroke-width="6"/><path d="M12 0v24M0 12h24" stroke="#c8102e" stroke-width="3.6"/>',
+    CZ:'r:<rect width="24" height="12" fill="#fff"/><rect y="12" width="24" height="12" fill="#d7141a"/><polygon points="0,0 13,12 0,24" fill="#11457e"/>',
+    TR:'r:<rect width="24" height="24" fill="#e30a17"/><circle cx="11" cy="12" r="5.5" fill="#fff"/><circle cx="12.6" cy="12" r="4.4" fill="#e30a17"/><circle cx="16.5" cy="12" r="1.5" fill="#fff"/>',
+    CA:'r:<rect width="24" height="24" fill="#fff"/><rect width="6.5" height="24" fill="#d80621"/><rect x="17.5" width="6.5" height="24" fill="#d80621"/><polygon points="12,6 13.4,10.5 16,10 14,13 15.2,15 12.6,14.6 12.6,18 11.4,18 11.4,14.6 8.8,15 10,13 8,10 10.6,10.5" fill="#d80621"/>',
+    IL:'r:<rect width="24" height="24" fill="#fff"/><rect y="3" width="24" height="2.8" fill="#0038b8"/><rect y="18.2" width="24" height="2.8" fill="#0038b8"/><polygon points="12,7.5 15.5,14 8.5,14" fill="none" stroke="#0038b8" stroke-width="1.3"/><polygon points="12,16.5 15.5,10 8.5,10" fill="none" stroke="#0038b8" stroke-width="1.3"/>',
+    GR:'r:<rect width="24" height="24" fill="#0d5eaf"/><path d="M0 4h24M0 9.5h24M0 15h24M0 20.5h24" stroke="#fff" stroke-width="2.6"/><rect width="11" height="11" fill="#0d5eaf"/><path d="M5.5 0v11M0 5.5h11" stroke="#fff" stroke-width="2.4"/>',
+    BR:'r:<rect width="24" height="24" fill="#009c3b"/><polygon points="12,3 21,12 12,21 3,12" fill="#ffdf00"/><circle cx="12" cy="12" r="4" fill="#002776"/>',
+    CN:'r:<rect width="24" height="24" fill="#de2910"/><circle cx="7.5" cy="8.5" r="2.6" fill="#ffde00"/><circle cx="12" cy="5.5" r=".9" fill="#ffde00"/><circle cx="13.5" cy="8" r=".9" fill="#ffde00"/><circle cx="12.8" cy="10.8" r=".9" fill="#ffde00"/><circle cx="10.8" cy="12.5" r=".9" fill="#ffde00"/>',
+    VN:'r:<rect width="24" height="24" fill="#da251d"/><polygon points="12,5.5 13.7,10.5 19,10.5 14.7,13.6 16.3,18.5 12,15.5 7.7,18.5 9.3,13.6 5,10.5 10.3,10.5" fill="#ff0"/>',
+    HK:'r:<rect width="24" height="24" fill="#de2910"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="2.8 2.8"/>',
+    TW:'r:<rect width="24" height="24" fill="#fe0000"/><rect width="12" height="12" fill="#000095"/><circle cx="6.5" cy="6.5" r="3" fill="#fff"/>',
+    SG:'r:<rect width="24" height="12" fill="#ef3340"/><rect y="12" width="24" height="12" fill="#fff"/><circle cx="8" cy="6.5" r="3.4" fill="#fff"/><circle cx="9.2" cy="6.5" r="2.9" fill="#ef3340"/>',
+    KR:'r:<rect width="24" height="24" fill="#fff"/><path d="M12 6a6 6 0 0 1 0 12a3 3 0 0 1 0-6a3 3 0 0 0 0-6z" fill="#cd2e3a"/><path d="M12 18a6 6 0 0 1 0-12a3 3 0 0 1 0 6a3 3 0 0 0 0 6z" fill="#0047a0"/>',
+    KZ:'r:<rect width="24" height="24" fill="#00afca"/><circle cx="12" cy="12" r="4.2" fill="#fec50c"/>',
+    BY:'r:<rect width="24" height="16" fill="#c8313e"/><rect y="16" width="24" height="8" fill="#4aa657"/><rect width="4" height="24" fill="#fff"/>',
+    AE:'r:<rect width="24" height="8" fill="#00732f"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#000"/><rect width="6.5" height="24" fill="#ff0000"/>',
+    GE:'r:<rect width="24" height="24" fill="#fff"/><path d="M12 0v24M0 12h24" stroke="#ff0000" stroke-width="4.2"/>',
+    CY:'r:<rect width="24" height="24" fill="#fff"/><ellipse cx="12" cy="11.5" rx="6" ry="3.4" fill="#d57800"/>',
+    AU:'r:<rect width="24" height="24" fill="#00008b"/><rect width="12" height="11" fill="#012169"/><path d="M6 0v11M0 5.5h12" stroke="#fff" stroke-width="2.6"/><path d="M6 0v11M0 5.5h12" stroke="#c8102e" stroke-width="1.4"/><circle cx="17.5" cy="16.5" r="1.4" fill="#fff"/><circle cx="19" cy="9" r="1.1" fill="#fff"/>',
+    MY:'r:<rect width="24" height="24" fill="#cc0001"/><path d="M0 4h24M0 8h24M0 12h24M0 16h24M0 20h24" stroke="#fff" stroke-width="2"/><rect width="12" height="12" fill="#010066"/><circle cx="6.5" cy="6" r="3" fill="#ffcc00"/>',
+    ZA:'r:<rect width="24" height="12" fill="#e03c31"/><rect y="12" width="24" height="12" fill="#001489"/><polygon points="0,0 11,12 0,24" fill="#000"/><path d="M0 2l10 10L0 22M10 12h14" fill="none" stroke="#007749" stroke-width="4"/>',
+    EU:'r:<rect width="24" height="24" fill="#003399"/><circle cx="12" cy="12" r="6" fill="none" stroke="#ffcc00" stroke-width="2" stroke-dasharray="1.4 1.74"/>'
+  };
+  const FLAG_RE = /\uD83C[\uDDE6-\uDDFF]\uD83C[\uDDE6-\uDDFF]/;
+  const CODE_PREFIX_RE = /^\s*(?:\[([A-Z]{2})\]|\(([A-Z]{2})\)|([A-Z]{2})(?=[\s\-_|:·]|$))/;
+  function flagUri(cc) {
+    if (cc === "UK") cc = "GB";
+    if (FLAG_CACHE[cc]) return FLAG_CACHE[cc];
+    const def = FLAG_DEFS[cc];
+    let body = "";
+    if (!def) body = '<rect width="24" height="24" fill="#475569"/><text x="12" y="15.5" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="10" font-weight="700">' + cc + "</text>";
+    else if (def.startsWith("r:")) body = def.slice(2);
+    else if (def.startsWith("h:")) { const c = def.slice(2).split(","), h = 24 / c.length; body = c.map((x,i) => '<rect y="' + (i*h).toFixed(2) + '" width="24" height="' + (h+.3).toFixed(2) + '" fill="' + x + '"/>').join(""); }
+    else if (def.startsWith("v:")) { const c = def.slice(2).split(","), w = 24 / c.length; body = c.map((x,i) => '<rect x="' + (i*w).toFixed(2) + '" width="' + (w+.3).toFixed(2) + '" height="24" fill="' + x + '"/>').join(""); }
+    else if (def.startsWith("n:")) { const c = def.slice(2).split(","); body = '<rect width="24" height="24" fill="' + c[0] + '"/><rect x="7" width="4.4" height="24" fill="' + c[1] + '"/><rect y="9.8" width="24" height="4.4" fill="' + c[1] + '"/>' + (c[2] ? '<rect x="8.1" width="2.2" height="24" fill="' + c[2] + '"/><rect y="10.9" width="24" height="2.2" fill="' + c[2] + '"/>' : ""); }
+    else if (def.startsWith("p:")) { const c = def.slice(2).split(","); body = '<rect width="24" height="24" fill="' + c[0] + '"/><circle cx="12" cy="12" r="5.5" fill="' + c[1] + '"/>'; }
+    return (FLAG_CACHE[cc] = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + body + "</svg>"));
+  }
+  function parseFlagName(raw, forcedCode) {
+    const text = String(raw || "");
+    const m = text.match(FLAG_RE);
+    if (m) {
+      const a = m[0].charCodeAt(1) - 0xDDE6, b = m[0].charCodeAt(3) - 0xDDE6;
+      const iso = (a >= 0 && a <= 25 && b >= 0 && b <= 25) ? String.fromCharCode(65 + a, 65 + b) : "";
+      const cleaned = text.replace(FLAG_RE, "").replace(/^\s+/, "").replace(/\s{2,}/g, " ");
+      return { code: iso || forcedCode || "", label: cleaned || iso };
+    }
+    if (forcedCode) return { code: forcedCode, label: text };
+    const cm = text.match(CODE_PREFIX_RE);
+    if (cm) {
+      let code = cm[1] || cm[2] || cm[3];
+      if (code === "UK") code = "GB";
+      if (code && FLAG_DEFS[code]) return { code, label: text.trim() };
+    }
+    return { code: "", label: text };
+  }
+  function setFlaggedText(el, raw, forcedCode) {
+    if (!el) return;
+    const key = String(raw || "") + "\0" + String(forcedCode || "");
+    if (el.dataset.flagText === key) return;
+    el.dataset.flagText = key;
+    const { code, label } = parseFlagName(raw, forcedCode);
+    if (!code) { el.textContent = label; return; }
+    const img = document.createElement("img");
+    img.className = "country-flag";
+    img.src = flagUri(code);
+    img.width = 16;
+    img.height = 16;
+    img.alt = code;
+    img.decoding = "async";
+    el.replaceChildren(img, document.createTextNode(label));
+  }
+  const ICON_PIN = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+  const ICON_MOVE = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1"/><path d="M2 13h10"/><path d="m9 16 3-3-3-3"/></svg>';
+  const ICON_TRASH = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+  const pingDomMap = new Map();
+
   function renderProfiles() {
     const regionNames = new Intl.DisplayNames([intlLocale()],{type:"region",fallback:"none"});
-    const names = imported.map(({Name}) => {
-      const country = Name.trim().match(/^(?:[\u{1F1E6}-\u{1F1FF}]{2}\s*)?([A-Z]{2})(?:\s+\1)?$/u);
-      return country ? regionNames.of(country[1]) || Name : Name;
+    const names = imported.map((entry) => {
+      const rawName = String(entry.Name || entry.Id || "");
+      const country = rawName.trim().match(/^(?:[\u{1F1E6}-\u{1F1FF}]{2}\s*)?([A-Z]{2})(?:\s+\1)?$/u);
+      entry.flagCode = country ? (country[1] === "UK" ? "GB" : country[1]) : parseFlagName(rawName).code;
+      return country ? regionNames.of(country[1] === "UK" ? "GB" : country[1]) || rawName : rawName;
     });
     const totals = new Map();
     const sequence = new Map();
@@ -1743,21 +1841,26 @@
     });
     const visible = visibleProfiles();
     profileCount.textContent = t("Всего") + ": " + number.format(visible.length);
-    profileList.replaceChildren(...visible.map((entry) => {
+    pingDomMap.clear();
+    const frag = document.createDocumentFragment();
+    const isStopping = state.status === "stopping";
+    for (const entry of visible) {
       const card = document.createElement("article");
       card.className = "profile-card";
       const button = document.createElement("button");
       button.type = "button";
       button.className = "profile-item cursor-interaction";
       button.dataset.importedProfile = entry.Id;
+      button.setAttribute("aria-pressed", String(entry.Id === state.profile));
+      button.disabled = isStopping;
       const title = document.createElement("span");
       title.className = "profile-card-title";
       const name = document.createElement("strong");
-      name.textContent = entry.displayName;
+      setFlaggedText(name, entry.displayName, entry.flagCode);
       if (entry.Pinned) {
         const pin = document.createElement("span");
         pin.title = "Закреплён";
-        pin.innerHTML = '<i data-lucide="pin" aria-hidden="true"></i>';
+        pin.innerHTML = ICON_PIN;
         pin.style.display = "inline-flex";
         pin.style.marginRight = "4px";
         pin.style.width = "13px";
@@ -1797,7 +1900,7 @@
       move.className = "move-server cursor-interaction";
       move.title = "Переместить конфиг";
       move.setAttribute("aria-label","Переместить " + entry.displayName);
-      move.innerHTML = '<i data-lucide="folder-input" aria-hidden="true"></i>';
+      move.innerHTML = ICON_MOVE;
       move.disabled = groups.length < 2;
       row.append(output,ping,move);
       if (entry.CanDelete) {
@@ -1807,23 +1910,27 @@
         remove.className = "move-server cursor-interaction";
         remove.title = t("Удалить конфиг");
         remove.setAttribute("aria-label",t("Удалить") + " " + entry.displayName);
-        remove.innerHTML = '<i data-lucide="trash-2" aria-hidden="true"></i>';
+        remove.innerHTML = ICON_TRASH;
         row.append(remove);
       }
       card.append(button,row);
-      return card;
-    }));
+      frag.append(card);
+      pingDomMap.set(entry.Id, { output, button: ping, selectBtn: button });
+    }
     if (!visible.length) {
       const empty = document.createElement("p");
       empty.className = "label";
       empty.textContent = profileSearchQuery.trim() ? "Ничего не найдено по запросу." : "В этом профиле пока нет конфигов.";
-      profileList.append(empty);
+      frag.append(empty);
     }
+    profileList.replaceChildren(frag);
     visible.forEach(updatePing);
-    globalThis.lucide?.createIcons();
   }
 
   function updatePing(entry) {
+    const refs = pingDomMap.get(entry.Id);
+    if (!refs) return;
+    const { output, button } = refs;
     const result = pingResults.get(pingKey(entry.Id));
     const labels = {
       waiting:"В очереди…",timeout:"Тайм-аут",failed:"Нет ответа",unavailable:"Недоступно",
@@ -1832,9 +1939,6 @@
       httpsTimeout:"HTTPS: тайм-аут",httpsTlsError:"HTTPS: ошибка TLS",httpError:"Проверочный сайт вернул ошибку",
       httpsError:"HTTPS: ошибка через профиль"
     };
-    const output = one('[data-ping-output="' + entry.Id + '"]');
-    const button = one('[data-ping-profile="' + entry.Id + '"]');
-    if (!output || !button) return;
     const relay = ["wdtt","qwdtt"].includes(entry.Protocol);
     const methodText = relay ? "TURN/DTLS" : t(pingNames[state.pingMethod]);
     const unit = t("мс");
@@ -2331,10 +2435,14 @@
   one("[data-config-close]").addEventListener("click",() => configDialog.close());
   one("[data-qr-copy]").addEventListener("click",() => { if (bridge && qrExportId) send("exportProfile","copy",qrExportId); });
   one("[data-qr-close]").addEventListener("click",() => one("[data-qr-dialog]").close());
+  let searchTimer = 0;
   one("[data-profile-search]").addEventListener("input",(event) => {
     profileSearchQuery = event.target.value;
-    renderProfiles();
-    render();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      renderProfiles();
+      render();
+    }, 80);
   });
   one("[data-sort-ping]").addEventListener("click",() => {
     state.sortByPing = !state.sortByPing;
@@ -2546,6 +2654,15 @@
   });
   groupTabs.addEventListener("scroll",() => closeGroupMenu());
   window.addEventListener("resize",() => closeGroupMenu());
+  window.addEventListener("keydown",(event) => {
+    const k = event.key;
+    const c = event.code;
+    if (k === "F5" || k === "F3" || k === "F7" ||
+        ((event.ctrlKey || event.metaKey) && /^(KeyR|KeyP|KeyU|KeyG|KeyS|KeyO)$/.test(c)) ||
+        (event.altKey && (k === "ArrowLeft" || k === "ArrowRight"))) {
+      event.preventDefault();
+    }
+  });
   all("[data-scroll-groups]").forEach((button) => button.addEventListener("click",() => {
     const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     groupTabs.scrollBy({left:Number(button.dataset.scrollGroups)*Math.max(120,groupTabs.clientWidth*.65),behavior});
