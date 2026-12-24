@@ -24,11 +24,11 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("wifitldev")]
 [assembly: AssemblyVersion("1.0.0.3")]
 [assembly: AssemblyFileVersion("1.0.0.3")]
-[assembly: AssemblyInformationalVersion("1.0.0-beta.10.1")]
+[assembly: AssemblyInformationalVersion("1.0.0")]
 
 internal sealed class V2CrackPC : Form
 {
-    internal const string AppVersion = "1.0.0-beta.10.1";
+    internal const string AppVersion = "1.0.0";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "v2crackPC";
     private static readonly string[] AllowedExternalUrls =

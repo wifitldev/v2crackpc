@@ -3,7 +3,7 @@
 ;   ISCC.exe /DSourceDir="dist\stage" /DMyAppVersion="1.0.0-beta.1" V2CrackPC.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0-beta.10.1"
+  #define MyAppVersion "1.0.0"
 #endif
 
 #ifndef SourceDir

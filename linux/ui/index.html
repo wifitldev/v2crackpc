@@ -1009,7 +1009,7 @@
   one("[data-copy-logs]").addEventListener("click",async () => {
     const notice = one("[data-log-notice]");
     renderLogs();
-    const header = "=== v2crackPC " + (hostInfo.version || "1.0.0-beta.5") +
+    const header = "=== v2crackPC " + (hostInfo.version || "1.0.0") +
       " | " + (hostInfo.os || "Linux") +
       " | " + state.core + " (" + state.mode + ")" +
       " | admin=" + (hostInfo.isAdmin === true ? "yes" : hostInfo.isAdmin === false ? "no" : "unknown") + " ===\n";
@@ -1626,7 +1626,7 @@
     one("[data-tun-admin-hint]").hidden = !needsAdmin;
     one("[data-check-ip]").disabled = !bridge || ipChecking;
     one("[data-check-update]").disabled = !bridge || updateChecking;
-    one("[data-app-version]").textContent = hostInfo.version || "1.0.0-beta.5";
+    one("[data-app-version]").textContent = hostInfo.version || "1.0.0";
     autostartInput.checked = hostInfo.autostart === true;
     autostartInput.disabled = !bridge;
     renderTraffic();

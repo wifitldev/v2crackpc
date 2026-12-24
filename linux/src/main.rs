@@ -23,7 +23,7 @@ use models::{
     LOCAL_GROUP_ID,
 };
 
-const APP_VERSION: &str = "1.0.0-beta.10.1";
+const APP_VERSION: &str = "1.0.0";
 
 fn compare_semver(a: &str, b: &str) -> std::cmp::Ordering {
     fn split(s: &str) -> (&str, Option<&str>) {
@@ -1002,12 +1002,25 @@ fn handle_ipc(
 
         "checkUpdate" => {
             let proxy_c = proxy.clone();
+            let via_proxy = {
+                let app = state.lock().unwrap();
+                if app.connected && app.settings.mode == ProxyMode::Proxy {
+                    Some(app.settings.http_port)
+                } else {
+                    None
+                }
+            };
             rt.spawn(async move {
-                let client = match reqwest::Client::builder()
+                let mut builder = reqwest::Client::builder()
+                    .http1_only()
                     .timeout(std::time::Duration::from_secs(10))
-                    .user_agent("v2crackPC-Linux")
-                    .build()
-                {
+                    .user_agent("v2crackPC-Linux");
+                if let Some(port) = via_proxy {
+                    if let Ok(p) = reqwest::Proxy::all(format!("http://127.0.0.1:{}", port)) {
+                        builder = builder.proxy(p);
+                    }
+                }
+                let client = match builder.build() {
                     Ok(c) => c,
                     Err(e) => {
                         send_ui(&proxy_c, json!({ "type": "updateResult", "error": e.to_string() }));
@@ -1022,9 +1035,14 @@ fn handle_ipc(
                     Ok(resp) if resp.status().is_success() => {
                         let body = resp.text().await.unwrap_or_default();
                         let releases: Vec<Value> = serde_json::from_str(&body).unwrap_or_default();
-                        // Only consider releases that actually contain a Linux asset (.deb / .tar.gz)
-                        let linux_rel = releases.into_iter().find(|rel| {
-                            rel.get("assets")
+                        // Pick highest SemVer non-draft release containing a Linux asset (.deb / .tar.gz)
+                        let mut best_tag = String::new();
+                        for rel in releases {
+                            if rel.get("draft").and_then(|v| v.as_bool()) == Some(true) {
+                                continue;
+                            }
+                            let has_linux = rel
+                                .get("assets")
                                 .and_then(|a| a.as_array())
                                 .map(|arr| {
                                     arr.iter().any(|asset| {
@@ -1036,23 +1054,33 @@ fn handle_ipc(
                                         n.contains("linux") && (n.ends_with(".deb") || n.ends_with(".tar.gz"))
                                     })
                                 })
-                                .unwrap_or(false)
-                        });
-                        if let Some(rel) = linux_rel {
+                                .unwrap_or(false);
+                            if !has_linux {
+                                continue;
+                            }
                             let tag = rel
                                 .get("tag_name")
                                 .and_then(|v| v.as_str())
                                 .unwrap_or("")
-                                .trim_start_matches('v')
+                                .trim_start_matches(['v', 'V'])
                                 .to_string();
-                            let has_update = !tag.is_empty() && compare_semver(&tag, APP_VERSION) == std::cmp::Ordering::Greater;
+                            if !tag.is_empty()
+                                && (best_tag.is_empty()
+                                    || compare_semver(&tag, &best_tag) == std::cmp::Ordering::Greater)
+                            {
+                                best_tag = tag;
+                            }
+                        }
+                        if !best_tag.is_empty() {
+                            let has_update =
+                                compare_semver(&best_tag, APP_VERSION) == std::cmp::Ordering::Greater;
                             send_ui(
                                 &proxy_c,
                                 json!({
                                     "type": "updateResult",
                                     "hasUpdate": has_update,
                                     "current": APP_VERSION,
-                                    "latest": tag
+                                    "latest": best_tag
                                 }),
                             );
                         } else {
